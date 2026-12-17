@@ -1,0 +1,56 @@
+﻿using System;
+using System.Globalization;
+using TMPro;
+using UnityEngine;
+
+/// <summary>Binds the six named value labels, leaving static captions unchanged.</summary>
+public sealed class PlayerButtonView : MonoBehaviour
+{
+    public string PlayerID { get; private set; }
+
+    public void Bind(PlayerEntry player)
+    {
+        if (player == null) throw new ArgumentNullException(nameof(player));
+        PlayerID = player.PlayerID;
+        SetLabel("NAME", player.PlayerName);
+        SetLabel("XYZ ID", player.PlayerID);
+        SetLabel("Rank num", player.AllianceRank);
+        SetLabel("FC num", player.FurnaceLevel);
+        SetLabel("Power num", FormatPower(player.TotalPower));
+        SetLabel("Lab num", player.Labyrint.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Display only: three significant digits, with midpoint values rounded up.</summary>
+    public static string FormatPower(long power)
+    {
+        if (power < 0) throw new ArgumentOutOfRangeException(nameof(power));
+        if (power < 1000000)
+            return power.ToString("N0", CultureInfo.InvariantCulture).Replace(',', ' ');
+
+        bool billions = power >= 1000000000;
+        decimal value = power / (billions ? 1000000000m : 1000000m);
+        decimal step = 0.01m;
+        for (decimal magnitude = value; magnitude >= 10m; magnitude /= 10m)
+            step *= 10m;
+        value = Math.Round(value / step, 0, MidpointRounding.AwayFromZero) * step;
+        // Rounding 999.5M must promote to 1B, not display 1000M.
+        if (!billions && value >= 1000m)
+        {
+            value /= 1000m;
+            billions = true;
+        }
+        return value.ToString("0.##", CultureInfo.InvariantCulture) + (billions ? "B" : "M");
+    }
+
+    private void SetLabel(string labelName, string value)
+    {
+        foreach (TMP_Text label in GetComponentsInChildren<TMP_Text>(true))
+            if (label.name == labelName)
+            {
+                label.richText = false;
+                label.text = value;
+                return;
+            }
+        throw new InvalidOperationException("Player Button is missing TMP label: " + labelName);
+    }
+}

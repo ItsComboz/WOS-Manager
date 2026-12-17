@@ -47,3 +47,11 @@ Database schema is version 2; transfer format remains version 1 with Labyrint re
 ## Verification
 
 Run **Tools > WOS Manager > Check Player Database** in Unity. The [smoke check](./Editor/PlayerDatabaseSmokeCheck.cs) uses a uniquely named temporary database and deletes only its own files. It checks 150 entries, reopening, editing IDs, deletion, numeric Labyrint sorting and round-trips, Unicode and 64-bit power round-trips, merge/replace imports, duplicate rejection and unchanged data after rejected imports.
+
+## Rank category UI
+
+The Manage Members scene has one `CategoryManager` on **Player Database Categories**, with the Player Button prefab assigned. It discovers Category_R1 through Category_R5 (including collapsed containers), replaces authored mockup buttons at runtime, and creates database rows under each category's PlayerContainer. `PlayerButtonView` binds NAME, XYZ ID, Rank num, FC num, Power num and Lab num. Unsupported ranks are logged and not displayed.
+
+Default sorting is Labyrint descending within each rank, with name and ID tie-breakers. The manager's Sort Mode also supports power descending and name ascending. Use `SetSortMode(int)` from a dropdown or `SetCustomSort(Comparison<PlayerEntry>)` for new sorts. Call `RefreshPlayers()` after database edits, deletions or imports; changes through other database connections are not automatically observed.
+
+On the first play of this scene with an empty database, **Seed Test Players** creates 15 persisted demo entries (three per rank), with IDs TEST-R1-1 through TEST-R5-3 and randomized names/stats. A database marker prevents reseeding after deletion. While playing, use the CategoryManager component's **Remove Test Players** context-menu action to delete the tracked demo IDs and refresh the UI. Leave demo IDs unchanged if using this cleanup action. Disable Seed Test Players before shipping. The marker is local database metadata, not part of player text exports.

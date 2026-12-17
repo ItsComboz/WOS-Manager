@@ -87,6 +87,46 @@ public sealed class SQLitedatabase : IDisposable
 
     public int Count { get { EnsureOpen(); return Connection.Table<PlayerEntry>().Count(); } }
 
+    /// <summary>One-time demo data for an empty database. A marker prevents reseeding after deletion.</summary>
+    public void SeedTestPlayersOnce()
+    {
+        EnsureOpen();
+        Connection.RunInTransaction(() =>
+        {
+            Connection.Execute("CREATE TABLE IF NOT EXISTS PlayerDemoSeed (PlayerID TEXT PRIMARY KEY NOT NULL)");
+            if (Count != 0 || Connection.ExecuteScalar<int>("SELECT COUNT(*) FROM PlayerDemoSeed") != 0) return;
+            var random = new System.Random();
+            string[] first = { "Frost", "Silver", "Snow", "Arctic", "Ember", "Winter" };
+            string[] last = { "Fox", "Wolf", "Raven", "Bear", "Owl", "Tiger" };
+            for (int rank = 1; rank <= 5; rank++)
+                for (int index = 1; index <= 3; index++)
+                {
+                    string id = "TEST-R" + rank + "-" + index;
+                    AddPlayer(new PlayerEntry
+                    {
+                        PlayerID = id,
+                        PlayerName = first[random.Next(first.Length)] + last[random.Next(last.Length)] + " " + rank + index,
+                        AllianceRank = "R" + rank,
+                        FurnaceLevel = "FC" + random.Next(1, 11),
+                        TotalPower = (long)random.Next(20, 500) * 1000000 + random.Next(1000000),
+                        Labyrint = random.Next(1, 2001)
+                    });
+                    Connection.Execute("INSERT INTO PlayerDemoSeed (PlayerID) VALUES (?)", id);
+                }
+        });
+    }
+
+    /// <summary>Deletes only tracked demo IDs, retaining the marker to prevent automatic reseeding.</summary>
+    public void RemoveTestPlayers()
+    {
+        EnsureOpen();
+        Connection.RunInTransaction(() =>
+        {
+            Connection.Execute("CREATE TABLE IF NOT EXISTS PlayerDemoSeed (PlayerID TEXT PRIMARY KEY NOT NULL)");
+            Connection.Execute("DELETE FROM Players WHERE PlayerID IN (SELECT PlayerID FROM PlayerDemoSeed)");
+        });
+    }
+
     public List<PlayerEntry> GetAllPlayers()
     {
         EnsureOpen();

@@ -18,4 +18,9 @@ public class MenuButtons : MonoBehaviour
     {
         SceneManager.LoadSceneAsync(0);
     }
+
+    public void AddPlayers()
+    {
+        SceneManager.LoadSceneAsync(3);
+    }
 }

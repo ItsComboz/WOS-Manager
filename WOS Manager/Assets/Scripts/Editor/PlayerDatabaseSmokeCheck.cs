@@ -71,6 +71,16 @@ public static class PlayerDatabaseSmokeCheck
                 db.AddPlayer(new PlayerEntry { PlayerID = "extra", PlayerName = "Extra", AllianceRank = "R1", FurnaceLevel = "30" });
                 db.ImportFromFile(exportPath);
                 Check(db.Count == 151 && db.GetPlayer("000000").PlayerName != "Local edit", "Merge overwrites matching IDs and preserves others");
+                db.SeedTestPlayersOnce();
+                Check(db.Count == 151, "Demo seed does not modify populated database");
+                db.Connection.DeleteAll<PlayerEntry>();
+                db.SeedTestPlayersOnce();
+                Check(db.Count == 15, "Fifteen demo players");
+                for (int rank = 1; rank <= 5; rank++)
+                    Check(db.Connection.ExecuteScalar<int>("SELECT COUNT(*) FROM Players WHERE AllianceRank = ?", "R" + rank) == 3, "Three demo players per rank");
+                db.RemoveTestPlayers();
+                db.SeedTestPlayersOnce();
+                Check(db.Count == 0, "Deleted demo players stay deleted");
             }
             Debug.Log("Player database smoke check passed (150 players, persistence, CRUD, import/export and validation).");
         }
