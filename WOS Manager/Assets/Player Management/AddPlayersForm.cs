@@ -8,6 +8,8 @@ using UnityEngine.SceneManagement;
 
 public sealed class AddPlayersForm : MonoBehaviour
 {
+    public static string PlayerToEdit { get; set; }
+    private string originalPlayerID;
     [SerializeField] private TMP_InputField playerNameField;
     [SerializeField] private TMP_InputField playerIDField;
     [SerializeField] private TMP_InputField playerPowerField;
@@ -45,7 +47,29 @@ public sealed class AddPlayersForm : MonoBehaviour
         playerIDField.keyboardType = TouchScreenKeyboardType.NumberPad;
         playerIDField.onValidateInput = (text, index, character) =>
             character >= '0' && character <= '9' ? character : '\0';
-        try { database = new SQLitedatabase(); }
+        try
+        {
+            database = new SQLitedatabase();
+            originalPlayerID = PlayerToEdit;
+            PlayerToEdit = null;
+            if (!string.IsNullOrEmpty(originalPlayerID))
+            {
+                PlayerEntry player = database.GetPlayer(originalPlayerID);
+                if (player == null) throw new InvalidOperationException("The selected player no longer exists.");
+                playerNameField.SetTextWithoutNotify(player.PlayerName);
+                playerIDField.SetTextWithoutNotify(player.PlayerID);
+                playerPowerField.SetTextWithoutNotify(player.TotalPower.ToString(CultureInfo.InvariantCulture));
+                playerLabyrintField.SetTextWithoutNotify(player.Labyrint.ToString(CultureInfo.InvariantCulture));
+                int rank = rankOptions.options.FindIndex(option => option.text.Trim() == player.AllianceRank);
+                int furnace = furnaceOptions.options.FindIndex(option =>
+                    SQLitedatabase.ParseFurnaceLevel(option.text) == player.FurnaceLevel);
+                if (rank < 0 || furnace < 0) throw new InvalidOperationException("The form is missing the player's rank or furnace option.");
+                rankOptions.SetValueWithoutNotify(rank);
+                furnaceOptions.SetValueWithoutNotify(furnace);
+                saveButton.GetComponentInChildren<TMP_Text>().text = "Save Changes";
+                ShowStatus("Editing " + player.PlayerName, false);
+            }
+        }
         catch (Exception exception)
         {
             ShowStatus("Could not open player database. " + exception.Message, true);
@@ -75,13 +99,18 @@ public sealed class AddPlayersForm : MonoBehaviour
             string rank = rankOptions.options[rankOptions.value].text.Trim();
             if (rank != "R1" && rank != "R2" && rank != "R3" && rank != "R4" && rank != "R5")
                 throw new ArgumentException("Select a rank from R1 to R5.");
-            if (database.GetPlayer(id) != null) throw new ArgumentException("A player with this ID already exists.");
-            database.AddPlayer(new PlayerEntry
+            if (id != originalPlayerID && database.GetPlayer(id) != null)
+                throw new ArgumentException("A player with this ID already exists.");
+            var player = new PlayerEntry
             {
                 PlayerName = name, PlayerID = id, AllianceRank = rank,
                 FurnaceLevel = SQLitedatabase.ParseFurnaceLevel(furnaceOptions.options[furnaceOptions.value].text),
                 TotalPower = power, Labyrint = labyrint
-            });
+            };
+            if (string.IsNullOrEmpty(originalPlayerID))
+                database.AddPlayer(player);
+            else if (!database.UpdatePlayer(originalPlayerID, player))
+                throw new ArgumentException("The player no longer exists.");
             playerNameField.SetTextWithoutNotify(string.Empty);
             playerIDField.SetTextWithoutNotify(string.Empty);
             playerPowerField.SetTextWithoutNotify(string.Empty);

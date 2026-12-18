@@ -713,6 +713,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Button (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1280,6 +1304,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Button (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1538,6 +1586,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Button (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1586,7 +1658,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1574085368235590124, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 100
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1574085368235590124, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1639,6 +1711,30 @@ PrefabInstance:
     - target: {fileID: 2467409436819312291, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_Name
       value: Player Button (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2047,6 +2143,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Button (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2149,6 +2269,34 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Button
       objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8780954551417025999, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: playerContainer
+      value: 
+      objectReference: {fileID: 1513548688}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2250,6 +2398,30 @@ PrefabInstance:
     - target: {fileID: 2467409436819312291, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_Name
       value: Player Button (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2441,6 +2613,30 @@ PrefabInstance:
     - target: {fileID: 2467409436819312291, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_Name
       value: Player Button (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2690,6 +2886,30 @@ PrefabInstance:
     - target: {fileID: 2467409436819312291, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_Name
       value: Player Button (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3021,6 +3241,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Button (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3299,6 +3543,11 @@ MonoBehaviour:
   playerContainer: {fileID: 1828615559}
   arrow: {fileID: 0}
   startExpanded: 0
+--- !u!1 &1513548688 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7242321325003000387, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+  m_PrefabInstance: {fileID: 831848275}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1590326233
 GameObject:
   m_ObjectHideFlags: 0
@@ -3829,6 +4078,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Button
       objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3877,7 +4150,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1574085368235590124, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 100
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1574085368235590124, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3930,6 +4203,30 @@ PrefabInstance:
     - target: {fileID: 2467409436819312291, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_Name
       value: Player Button (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4027,6 +4324,30 @@ PrefabInstance:
     - target: {fileID: 2467409436819312291, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_Name
       value: Player Button
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4286,6 +4607,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Button
       objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4334,7 +4679,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1574085368235590124, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 100
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1574085368235590124, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4388,6 +4733,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player Button
       objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7900000000000000002, guid: cf98730a03ef8464a92b658ae1bf9777, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4431,7 +4800,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3443601250819440504, guid: ce359466e72508c4ea4de9bc0ff2c6bb, type: 3}
       propertyPath: m_ChildControlHeight
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3443601250819440504, guid: ce359466e72508c4ea4de9bc0ff2c6bb, type: 3}
       propertyPath: m_ChildForceExpandWidth
@@ -4439,7 +4808,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3443601250819440504, guid: ce359466e72508c4ea4de9bc0ff2c6bb, type: 3}
       propertyPath: m_ChildForceExpandHeight
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3727070742985574864, guid: ce359466e72508c4ea4de9bc0ff2c6bb, type: 3}
       propertyPath: m_Name

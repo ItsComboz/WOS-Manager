@@ -2,11 +2,45 @@ using System;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>Binds the six named value labels, leaving static captions unchanged.</summary>
 public sealed class PlayerButtonView : MonoBehaviour
 {
     public string PlayerID { get; private set; }
+
+    private void Awake()
+    {
+        // Search direct children: the authored panel name contains a slash,
+        // so Transform.Find would interpret it as a hierarchy path.
+        foreach (Transform child in transform)
+        {
+            if (child.name != "Edit/Remove") continue;
+            child.Find("Edit").GetComponent<Button>().onClick.AddListener(EditPlayer);
+            child.Find("Remove").GetComponent<Button>().onClick.AddListener(RemovePlayer);
+        }
+    }
+
+    private void EditPlayer()
+    {
+        if (string.IsNullOrEmpty(PlayerID)) return;
+        AddPlayersForm.PlayerToEdit = PlayerID;
+        SceneManager.LoadSceneAsync("Add Players");
+    }
+
+    private void RemovePlayer()
+    {
+        if (string.IsNullOrEmpty(PlayerID)) return;
+        try
+        {
+            using (var database = new SQLitedatabase())
+                database.RemovePlayer(PlayerID);
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
+        catch (Exception exception) { Debug.LogException(exception, this); }
+    }
 
     public void Bind(PlayerEntry player)
     {
