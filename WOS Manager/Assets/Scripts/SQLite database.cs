@@ -13,7 +13,7 @@ public sealed class PlayerEntry
     [PrimaryKey, NotNull] public string PlayerID { get; set; }
     [NotNull] public string PlayerName { get; set; }
     [NotNull] public string AllianceRank { get; set; }
-    [NotNull] public string FurnaceLevel { get; set; }
+    public int FurnaceLevel { get; set; }
     public long TotalPower { get; set; }
     public int Labyrint { get; set; }
 }
@@ -33,7 +33,7 @@ public enum PlayerImportMode
 public sealed class SQLitedatabase : IDisposable
 {
     public const string DefaultDatabaseName = "wos-manager.db3";
-    private const int SchemaVersion = 2;
+    private const int SchemaVersion = 4;
     private const string ExportFormat = "wos-manager-players";
     private bool disposed;
 
@@ -59,23 +59,45 @@ public sealed class SQLitedatabase : IDisposable
                 throw new NotSupportedException("This database was created by a newer application version.");
             Connection.RunInTransaction(() =>
             {
-                if (version < 2 && Connection.ExecuteScalar<int>(
+                if (version < 3 && Connection.ExecuteScalar<int>(
                     "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Players'") != 0)
                 {
-                    // Rebuild: CreateTable alone does not change an existing TEXT column's affinity.
-                    var oldPlayers = Connection.Query<LegacyLabyrint>("SELECT PlayerID, Labyrint FROM Players");
-                    var levels = new List<int>();
-                    foreach (var oldPlayer in oldPlayers)
-                        levels.Add(ParseLabyrint(oldPlayer.Labyrint));
-                    Connection.Execute("ALTER TABLE Players RENAME TO Players_v1");
+                    var oldPlayers = Connection.Query<LegacyPlayer>("SELECT * FROM Players");
+                    var converted = new List<PlayerEntry>();
+                    foreach (var old in oldPlayers)
+                        converted.Add(Validate(new PlayerEntry
+                        {
+                            PlayerID = old.PlayerID, PlayerName = old.PlayerName,
+                            AllianceRank = old.AllianceRank, TotalPower = old.TotalPower,
+                            FurnaceLevel = ParseFurnaceLevel(old.FurnaceLevel),
+                            Labyrint = ParseLabyrint(old.Labyrint)
+                        }, true));
+                    Connection.Execute("ALTER TABLE Players RENAME TO Players_legacy");
                     Connection.CreateTable<PlayerEntry>();
-                    Connection.Execute("INSERT INTO Players (PlayerID, PlayerName, AllianceRank, FurnaceLevel, TotalPower, Labyrint) SELECT PlayerID, PlayerName, AllianceRank, FurnaceLevel, TotalPower, 0 FROM Players_v1");
-                    for (int i = 0; i < oldPlayers.Count; i++)
-                        Connection.Execute("UPDATE Players SET Labyrint = ? WHERE PlayerID = ?", levels[i], oldPlayers[i].PlayerID);
-                    Connection.Execute("DROP TABLE Players_v1");
+                    foreach (var player in converted) Connection.Insert(player);
+                    Connection.Execute("DROP TABLE Players_legacy");
                 }
                 Connection.CreateTable<PlayerEntry>();
-                Connection.Execute("PRAGMA user_version = 2");
+                if (version < 4)
+                {
+                    var players = Connection.Table<PlayerEntry>().ToList();
+                    var usedIDs = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var player in players) usedIDs.Add(player.PlayerID);
+                    bool hasDemoTable = Connection.ExecuteScalar<int>("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'PlayerDemoSeed'") != 0;
+                    if (hasDemoTable)
+                        foreach (var id in Connection.QueryScalars<string>("SELECT PlayerID FROM PlayerDemoSeed")) usedIDs.Add(id);
+                    foreach (var player in players)
+                    {
+                        string newID = CreateNumericPlayerID(usedIDs);
+                        Connection.Execute("UPDATE Players SET PlayerID = ? WHERE PlayerID = ?", newID, player.PlayerID);
+                        if (hasDemoTable)
+                            Connection.Execute("UPDATE PlayerDemoSeed SET PlayerID = ? WHERE PlayerID = ?", newID, player.PlayerID);
+                    }
+                }
+                // Protect direct connection writes as well as validated service methods.
+                Connection.Execute("CREATE TRIGGER IF NOT EXISTS Players_NumericID_Insert BEFORE INSERT ON Players WHEN NEW.PlayerID IS NULL OR NEW.PlayerID = '' OR NEW.PlayerID GLOB '*[^0-9]*' BEGIN SELECT RAISE(ABORT, 'Player ID must contain digits only'); END");
+                Connection.Execute("CREATE TRIGGER IF NOT EXISTS Players_NumericID_Update BEFORE UPDATE OF PlayerID ON Players WHEN NEW.PlayerID IS NULL OR NEW.PlayerID = '' OR NEW.PlayerID GLOB '*[^0-9]*' BEGIN SELECT RAISE(ABORT, 'Player ID must contain digits only'); END");
+                Connection.Execute("PRAGMA user_version = 4");
             });
         }
         catch
@@ -96,18 +118,19 @@ public sealed class SQLitedatabase : IDisposable
             Connection.Execute("CREATE TABLE IF NOT EXISTS PlayerDemoSeed (PlayerID TEXT PRIMARY KEY NOT NULL)");
             if (Count != 0 || Connection.ExecuteScalar<int>("SELECT COUNT(*) FROM PlayerDemoSeed") != 0) return;
             var random = new System.Random();
+            var usedIDs = new HashSet<string>(StringComparer.Ordinal);
             string[] first = { "Frost", "Silver", "Snow", "Arctic", "Ember", "Winter" };
             string[] last = { "Fox", "Wolf", "Raven", "Bear", "Owl", "Tiger" };
             for (int rank = 1; rank <= 5; rank++)
                 for (int index = 1; index <= 3; index++)
                 {
-                    string id = "TEST-R" + rank + "-" + index;
+                    string id = CreateNumericPlayerID(usedIDs);
                     AddPlayer(new PlayerEntry
                     {
                         PlayerID = id,
                         PlayerName = first[random.Next(first.Length)] + last[random.Next(last.Length)] + " " + rank + index,
                         AllianceRank = "R" + rank,
-                        FurnaceLevel = "FC" + random.Next(1, 11),
+                        FurnaceLevel = random.Next(1, 14),
                         TotalPower = (long)random.Next(20, 500) * 1000000 + random.Next(1000000),
                         Labyrint = random.Next(1, 2001)
                     });
@@ -219,7 +242,7 @@ public sealed class SQLitedatabase : IDisposable
                 player = Validate(new PlayerEntry
                 {
                     PlayerID = row.playerID, PlayerName = row.playerName,
-                    AllianceRank = row.allianceRank, FurnaceLevel = row.furnaceLevel,
+                    AllianceRank = row.allianceRank, FurnaceLevel = ParseFurnaceLevel(row.furnaceLevel),
                     TotalPower = power, Labyrint = ParseLabyrint(row.labyrint)
                 });
             }
@@ -236,17 +259,18 @@ public sealed class SQLitedatabase : IDisposable
         return players.Count;
     }
 
-    private static PlayerEntry Validate(PlayerEntry player)
+    private static PlayerEntry Validate(PlayerEntry player, bool allowLegacyID = false)
     {
         if (player == null) throw new ArgumentNullException(nameof(player));
         if (player.TotalPower < 0) throw new ArgumentOutOfRangeException(nameof(player.TotalPower));
+        if (player.FurnaceLevel < 0 || player.FurnaceLevel > 13) throw new ArgumentOutOfRangeException(nameof(player.FurnaceLevel), "Furnace must be 0 (N/A) or 1 to 13.");
         if (player.Labyrint < 0) throw new ArgumentOutOfRangeException(nameof(player.Labyrint));
         return new PlayerEntry
         {
-            PlayerID = RequireText(player.PlayerID, "Player ID"),
+            PlayerID = allowLegacyID ? RequireText(player.PlayerID, "Player ID") : ValidatePlayerID(player.PlayerID),
             PlayerName = RequireText(player.PlayerName, "Player name"),
             AllianceRank = RequireText(player.AllianceRank, "Alliance rank"),
-            FurnaceLevel = RequireText(player.FurnaceLevel, "Furnace level"),
+            FurnaceLevel = player.FurnaceLevel,
             TotalPower = player.TotalPower,
             Labyrint = player.Labyrint
         };
@@ -261,12 +285,51 @@ public sealed class SQLitedatabase : IDisposable
         throw new FormatException("Labyrint must be a whole number between 0 and 2147483647. Correct the existing text value before importing or upgrading: " + value);
     }
 
+    /// <summary>0 represents unknown or below FC1. Accepts legacy FC labels and numeric transfers.</summary>
+    public static int ParseFurnaceLevel(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text.Trim().Equals("N/A", StringComparison.OrdinalIgnoreCase)) return 0;
+        string value = text.Trim();
+        bool fcLabel = value.StartsWith("FC", StringComparison.OrdinalIgnoreCase);
+        if (fcLabel) value = value.Substring(2);
+        if (int.TryParse(value, System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture, out int level))
+        {
+            if (level >= 0 && level <= 13) return level;
+            // Old examples used regular furnace levels up to 30, which are below FC1.
+            if (!fcLabel && level >= 14 && level <= 30) return 0;
+        }
+        throw new FormatException("Furnace level must be FC1 to FC13 or N/A.");
+    }
+
     [UnityEngine.Scripting.PreserveAttribute]
-    private sealed class LegacyLabyrint
+    private sealed class LegacyPlayer
     {
         [PrimaryKey] public string PlayerID { get; set; }
+        [NotNull] public string PlayerName { get; set; }
+        [NotNull] public string AllianceRank { get; set; }
+        [NotNull] public string FurnaceLevel { get; set; }
+        public long TotalPower { get; set; }
         [NotNull] public string Labyrint { get; set; }
-        public LegacyLabyrint() { }
+        public LegacyPlayer() { }
+    }
+    public static string ValidatePlayerID(string value)
+    {
+        if (string.IsNullOrEmpty(value)) throw new ArgumentException("Player ID is required.");
+        foreach (char character in value)
+            if (character < '0' || character > '9') throw new ArgumentException("Player ID must contain only digits (0–9).");
+        return value;
+    }
+
+    private static string CreateNumericPlayerID(HashSet<string> usedIDs)
+    {
+        string id;
+        do
+        {
+            id = (1000000000UL + BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0) % 9000000000UL)
+                .ToString(System.Globalization.CultureInfo.InvariantCulture);
+        } while (!usedIDs.Add(id));
+        return id;
     }
 
     private static string RequireText(string value, string name)
@@ -310,7 +373,7 @@ public sealed class SQLitedatabase : IDisposable
             playerID = player.PlayerID;
             playerName = player.PlayerName;
             allianceRank = player.AllianceRank;
-            furnaceLevel = player.FurnaceLevel;
+            furnaceLevel = player.FurnaceLevel.ToString(System.Globalization.CultureInfo.InvariantCulture);
             totalPower = player.TotalPower.ToString(System.Globalization.CultureInfo.InvariantCulture);
             // Keep the version-1 transfer format compatible; SQLite stores an INTEGER.
             labyrint = player.Labyrint.ToString(System.Globalization.CultureInfo.InvariantCulture);

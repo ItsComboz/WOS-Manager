@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -15,7 +15,7 @@ public sealed class PlayerButtonView : MonoBehaviour
         SetLabel("NAME", player.PlayerName);
         SetLabel("XYZ ID", player.PlayerID);
         SetLabel("Rank num", player.AllianceRank);
-        SetLabel("FC num", player.FurnaceLevel);
+        SetLabel("FC num", player.FurnaceLevel == 0 ? "N/A" : player.FurnaceLevel.ToString(CultureInfo.InvariantCulture));
         SetLabel("Power num", FormatPower(player.TotalPower));
         SetLabel("Lab num", player.Labyrint.ToString(CultureInfo.InvariantCulture));
     }

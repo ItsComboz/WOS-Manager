@@ -29,17 +29,25 @@ public static class PlayerDatabaseSmokeCheck
             }
             using (var db = new SQLitedatabase(name))
             {
-                Check(db.GetPlayer("legacy").Labyrint == 12, "Legacy numeric text migration");
+                Check(db.GetAllPlayers()[0].Labyrint == 12, "Legacy numeric text migration");
+                Check(db.GetAllPlayers()[0].FurnaceLevel == 0, "Legacy regular furnace becomes N/A");
+                Check(db.Connection.ExecuteScalar<string>("SELECT type FROM pragma_table_info('Players') WHERE name = 'FurnaceLevel'").ToUpperInvariant() == "INTEGER", "Furnace INTEGER affinity");
+                Check(SQLitedatabase.ParseFurnaceLevel("FC13") == 13 && SQLitedatabase.ParseFurnaceLevel("FC1") == 1 && SQLitedatabase.ParseFurnaceLevel("N/A") == 0, "Dropdown furnace mapping");
+                ExpectFailure<FormatException>(() => SQLitedatabase.ParseFurnaceLevel("FC14"));
                 Check(db.Connection.ExecuteScalar<string>("SELECT type FROM pragma_table_info('Players') WHERE name = 'Labyrint'").ToUpperInvariant() == "INTEGER", "Migrated INTEGER affinity");
-                db.RemovePlayer("legacy");
+                db.RemovePlayer(db.GetAllPlayers()[0].PlayerID);
                 for (int i = 0; i < 150; i++)
                     db.AddPlayer(new PlayerEntry
                     {
                         PlayerID = i.ToString("D6"), PlayerName = "Player \"雪\"\n" + i,
-                        AllianceRank = "R3", FurnaceLevel = "FC5",
+                        AllianceRank = "R3", FurnaceLevel = 5,
                         TotalPower = long.MaxValue, Labyrint = i
                     });
                 Check(db.Count == 150, "150 entries");
+                var invalidID = db.GetPlayer("000000");
+                invalidID.PlayerID = "ABC123";
+                ExpectFailure<ArgumentException>(() => db.AddPlayer(invalidID));
+                ExpectFailure<SQLite.SQLiteException>(() => db.Connection.Execute("UPDATE Players SET PlayerID = ? WHERE PlayerID = ?", "-12", "000000"));
                 db.ExportToFile(exportPath);
             }
             using (var db = new SQLitedatabase(name))
@@ -48,14 +56,18 @@ public static class PlayerDatabaseSmokeCheck
                 Check(db.GetPlayer("000012").Labyrint == 12, "Numeric Labyrint persistence");
                 Check(db.Connection.Table<PlayerEntry>().OrderBy(p => p.Labyrint).ToList()[2].Labyrint == 2, "Numeric ordering rather than text ordering");
                 var edited = db.GetPlayer("000000");
-                edited.PlayerID = "new-id";
+                edited.PlayerID = "9000000001";
                 edited.PlayerName = "Edited";
                 Check(db.UpdatePlayer("000000", edited), "Edit and change ID");
-                Check(db.GetPlayer("000000") == null && db.GetPlayer("new-id").PlayerName == "Edited", "Edited values");
-                Check(db.RemovePlayer("new-id"), "Delete");
+                Check(db.GetPlayer("000000") == null && db.GetPlayer("9000000001").PlayerName == "Edited", "Edited values");
+                Check(db.RemovePlayer("9000000001"), "Delete");
                 Check(!db.RemovePlayer("missing"), "Missing delete");
                 Check(db.ImportFromFile(exportPath, PlayerImportMode.ReplaceAll) == 150, "Replace import");
                 Check(db.GetPlayer("000000").TotalPower == long.MaxValue, "64-bit power");
+                Check(db.GetPlayer("000000").FurnaceLevel == 5, "Numeric furnace transfer round-trip");
+                var invalidFurnace = db.GetPlayer("000000");
+                invalidFurnace.FurnaceLevel = 14;
+                ExpectFailure<ArgumentOutOfRangeException>(() => db.UpdatePlayer("000000", invalidFurnace));
                 Check(db.GetPlayer("000000").PlayerName == "Player \"雪\"\n0", "Unicode and escaping");
                 Check(db.GetPlayer("000012").Labyrint == 12, "Labyrint transfer round-trip");
                 string before = db.ExportToText();
@@ -68,7 +80,7 @@ public static class PlayerDatabaseSmokeCheck
                 var player = db.GetPlayer("000000");
                 player.PlayerName = "Local edit";
                 db.UpdatePlayer(player.PlayerID, player);
-                db.AddPlayer(new PlayerEntry { PlayerID = "extra", PlayerName = "Extra", AllianceRank = "R1", FurnaceLevel = "30" });
+                db.AddPlayer(new PlayerEntry { PlayerID = "9000000002", PlayerName = "Extra", AllianceRank = "R1", FurnaceLevel = 0 });
                 db.ImportFromFile(exportPath);
                 Check(db.Count == 151 && db.GetPlayer("000000").PlayerName != "Local edit", "Merge overwrites matching IDs and preserves others");
                 db.SeedTestPlayersOnce();
