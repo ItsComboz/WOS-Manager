@@ -15,8 +15,10 @@ Keep the Button components, their Target Graphic references, Image raycast targe
 
 The popup uses its own overlay Canvas, 72-unit-high stacked actions, and a safe-area container. The card fits within available portrait/landscape space and responds to orientation changes. Player names are plain text and long names are ellipsized; the ID remains part of the confirmation text. Database failures keep the popup visible with an error message and Cancel available.
 
+The [Player Error Popup prefab](Player%20Error%20Popup.prefab) is a duplicate with its own **Player Error** heading. Add Players uses it for validation and save errors; the action buttons and player ID are hidden, and tapping anywhere on the popup or dimmed backdrop dismisses it without changing the database. Its panel and text positions are authored in that prefab and are not reset by the error-mode code.
+
 ## Verify
 
-In Play Mode, use **Tools > WOS Manager > Check Remove Player Popup (Play Mode)**. This checks prefab wiring, opening/canceling without deletion, duplicate-dialog prevention, exactly-once confirmation, stale targets and Back cancellation against a disposable database.
+In Play Mode, use **Tools > WOS Manager > Check Remove Player Popup (Play Mode)**. This checks prefab wiring, opening/canceling without deletion, duplicate-dialog prevention, exactly-once confirmation, stale targets, Back cancellation and error-popup tap dismissal against a disposable database.
 
 Also preview Manage Members on small portrait, landscape and notched devices in Unity's Device Simulator. Confirm that background controls cannot be touched, the selected player's identity is readable, and swapping each sprite leaves both buttons functional. The existing **Check Player Database** command remains available for database CRUD checks.

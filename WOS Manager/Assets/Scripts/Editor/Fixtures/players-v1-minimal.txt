@@ -1,0 +1,11 @@
+{
+  "format": "wos-manager-players",
+  "version": 1,
+  "players": [
+    {
+      "playerID": "001234567",
+      "playerName": "Minimal entry",
+      "unknownOptionalFeature": { "ignored": true }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,12 +29,23 @@ public static class RemovePlayerPopupSmokeCheck
         try
         {
             var prefab = AssetDatabase.LoadAssetAtPath<RemovePlayerPopup>("Assets/Player Management/Remove Player Popup.prefab");
+            var errorPrefab = AssetDatabase.LoadAssetAtPath<RemovePlayerPopup>("Assets/Player Management/Player Error Popup.prefab");
             var rowPrefab = AssetDatabase.LoadAssetAtPath<PlayerButtonView>("Assets/Player Management/Player Button.prefab");
-            Check(prefab != null && rowPrefab != null, "Prefabs load");
+            Check(prefab != null && errorPrefab != null && rowPrefab != null, "Prefabs load");
+            var errorTitle = errorPrefab.transform.Find("Safe Area/Panel Background/Title");
+            Check(errorTitle != null && errorTitle.GetComponent<TMP_Text>().text == "Player Error",
+                "Error prefab has its own title");
+            var errorReferences = new SerializedObject(errorPrefab);
+            Check(errorReferences.FindProperty("playerLabel").objectReferenceValue != null
+                && errorReferences.FindProperty("playerIDLabel").objectReferenceValue != null
+                && errorReferences.FindProperty("messageLabel").objectReferenceValue != null
+                && errorReferences.FindProperty("removeButton").objectReferenceValue != null
+                && errorReferences.FindProperty("cancelButton").objectReferenceValue != null,
+                "Error prefab has all controller references assigned");
             Check(new SerializedObject(rowPrefab).FindProperty("removePlayerPopupPrefab").objectReferenceValue == prefab,
                 "Player row references confirmation prefab");
             row = UnityEngine.Object.Instantiate(rowPrefab);
-            row.Bind(new PlayerEntry { PlayerID = "9000000009", PlayerName = "Popup check", AllianceRank = "R1" });
+            row.Bind(new PlayerEntry { PlayerID = "900000009", PlayerName = "Popup check", AllianceRank = "R1" });
             using (var db = new SQLitedatabase(name))
             {
                 db.AddPlayer(new PlayerEntry { PlayerID = row.PlayerID, PlayerName = "Popup check", AllianceRank = "R1" });
@@ -68,8 +80,29 @@ public static class RemovePlayerPopupSmokeCheck
                 popup = UnityEngine.Object.FindAnyObjectByType<RemovePlayerPopup>();
                 popup.OnCancel(new UnityEngine.EventSystems.BaseEventData(UnityEngine.EventSystems.EventSystem.current));
                 Check(!popup.gameObject.activeSelf && calls == 1, "Back/cancel event never confirms");
+                RemovePlayerPopup.ShowError(errorPrefab, row, "Enter a valid player ID.");
+                popup = UnityEngine.Object.FindAnyObjectByType<RemovePlayerPopup>();
+                Check(popup != null && !ButtonFor(popup, "Remove", true).gameObject.activeSelf
+                    && !ButtonFor(popup, "Cancel", true).gameObject.activeSelf, "Error popup hides confirmation actions");
+                var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+                var panelBackground = popup.transform.Find("Safe Area/Panel Background");
+                Check(panelBackground != null && UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(
+                    panelBackground.gameObject, pointer, UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler),
+                    "Tapping the error panel dismisses it");
+                Check(!popup.gameObject.activeSelf, "Error dismissal never deletes a player");
+                await Task.Yield();
+                popup = null;
+                RemovePlayerPopup.ShowError(errorPrefab, row, "Enter a valid player ID.");
+                popup = UnityEngine.Object.FindAnyObjectByType<RemovePlayerPopup>();
+                var backdrop = popup.transform.Find("Backdrop");
+                Check(backdrop != null && UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(
+                    backdrop.gameObject, new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current),
+                    UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler), "Tapping the backdrop dismisses the error");
+                Check(!popup.gameObject.activeSelf, "Backdrop dismissal leaves the popup closed");
+                await Task.Yield();
+                popup = null;
             }
-            Debug.Log("Remove-player popup checks passed: wiring, open, cancel, duplicate dialog, confirm once, stale target and back.");
+            Debug.Log("Remove-player popup checks passed: wiring, open, cancel, duplicate dialog, confirm once, stale target, back and tap-to-dismiss errors.");
         }
         catch (Exception exception) { Debug.LogException(exception); }
         finally
@@ -81,9 +114,9 @@ public static class RemovePlayerPopupSmokeCheck
         }
     }
 
-    private static Button ButtonFor(RemovePlayerPopup popup, string name)
+    private static Button ButtonFor(RemovePlayerPopup popup, string name, bool includeInactive = false)
     {
-        foreach (var button in popup.GetComponentsInChildren<Button>())
+        foreach (var button in popup.GetComponentsInChildren<Button>(includeInactive))
             if (button.name == name) return button;
         throw new Exception("Missing popup button: " + name);
     }

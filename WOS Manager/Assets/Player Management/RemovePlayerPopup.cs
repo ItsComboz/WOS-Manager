@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>Scene-local modal. Art is authored on the prefab's standard UI Images.</summary>
-public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler
+public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerClickHandler
 {
     [Header("Layout and content")]
     [SerializeField] private RectTransform safeArea;
@@ -27,6 +27,7 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler
     private GameObject previousSelection;
     private bool finished;
     private bool submitting;
+    private bool dismissOnClick;
     private Rect lastSafeArea;
     private Vector2 lastScreenSize;
 
@@ -47,6 +48,26 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler
             ? EventSystem.current.currentSelectedGameObject : null;
         popup.RefreshLayout();
         popup.cancelButton.Select();
+    }
+
+    public static void ShowError(RemovePlayerPopup prefab, MonoBehaviour owner, string message)
+    {
+        if (activePopup != null) return;
+        var popup = Instantiate(prefab);
+        SceneManager.MoveGameObjectToScene(popup.gameObject, owner.gameObject.scene);
+        activePopup = popup;
+        popup.owner = owner;
+        popup.dismissOnClick = true;
+        popup.previousSelection = EventSystem.current != null
+            ? EventSystem.current.currentSelectedGameObject : null;
+        popup.playerLabel.gameObject.SetActive(false);
+        popup.playerIDLabel.gameObject.SetActive(false);
+        popup.messageLabel.richText = false;
+        popup.messageLabel.text = message + "\n\nTap anywhere to close";
+        popup.removeButton.gameObject.SetActive(false);
+        popup.cancelButton.gameObject.SetActive(false);
+        popup.RefreshLayout();
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
     private void Awake()
@@ -102,6 +123,13 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler
     }
 
     public void OnCancel(BaseEventData eventData) { Cancel(); eventData.Use(); }
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (!dismissOnClick || submitting) return;
+        Close();
+        eventData.Use();
+    }
+
     private void Cancel() { if (!submitting) Close(); }
 
     private void Close()

@@ -1,0 +1,22 @@
+{
+  "format": "wos-manager-players",
+  "version": 1,
+  "players": [
+    {
+      "playerID": "001234567",
+      "playerName": "Snow 雪",
+      "allianceRank": "R4",
+      "furnaceLevel": "FC5",
+      "totalPower": "9223372036854775807",
+      "labyrint": "12"
+    },
+    {
+      "playerID": "9000000001",
+      "playerName": "Legacy Ten Digits",
+      "allianceRank": "R2",
+      "furnaceLevel": "30",
+      "totalPower": "100",
+      "labyrint": ""
+    }
+  ]
+}

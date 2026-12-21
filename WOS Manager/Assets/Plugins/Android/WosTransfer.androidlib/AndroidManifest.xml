@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.wosmanager.transfer">
+  <!-- Android 10+ uses MediaStore without broad storage permissions. -->
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+  <application>
+    <activity android:name="com.wosmanager.transfer.PlayerTransferActivity"
+              android:exported="false"
+              android:enableOnBackInvokedCallback="true"
+              android:theme="@android:style/Theme.Translucent.NoTitleBar"
+              android:configChanges="orientation|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|screenLayout|density|fontScale|locale|layoutDirection" />
+  </application>
+</manifest>

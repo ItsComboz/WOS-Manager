@@ -2102,7 +2102,7 @@ MonoBehaviour:
   rankOptions: {fileID: 301402620}
   furnaceOptions: {fileID: 1997680254}
   saveButton: {fileID: 1344819818}
-  statusText: {fileID: 0}
+  errorPopupPrefab: {fileID: 105, guid: be599cade8a44404b2f610af5d56a506, type: 3}
 --- !u!1 &790947577
 GameObject:
   m_ObjectHideFlags: 0

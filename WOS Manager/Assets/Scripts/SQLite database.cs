@@ -33,8 +33,7 @@ public enum PlayerImportMode
 public sealed class SQLitedatabase : IDisposable
 {
     public const string DefaultDatabaseName = "wos-manager.db3";
-    private const int SchemaVersion = 4;
-    private const string ExportFormat = "wos-manager-players";
+    private const int SchemaVersion = 5;
     private bool disposed;
 
     public string DatabasePath { get; }
@@ -78,26 +77,19 @@ public sealed class SQLitedatabase : IDisposable
                     Connection.Execute("DROP TABLE Players_legacy");
                 }
                 Connection.CreateTable<PlayerEntry>();
-                if (version < 4)
+                if (version < 5)
                 {
-                    var players = Connection.Table<PlayerEntry>().ToList();
-                    var usedIDs = new HashSet<string>(StringComparer.Ordinal);
-                    foreach (var player in players) usedIDs.Add(player.PlayerID);
-                    bool hasDemoTable = Connection.ExecuteScalar<int>("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'PlayerDemoSeed'") != 0;
-                    if (hasDemoTable)
-                        foreach (var id in Connection.QueryScalars<string>("SELECT PlayerID FROM PlayerDemoSeed")) usedIDs.Add(id);
-                    foreach (var player in players)
-                    {
-                        string newID = CreateNumericPlayerID(usedIDs);
-                        Connection.Execute("UPDATE Players SET PlayerID = ? WHERE PlayerID = ?", newID, player.PlayerID);
-                        if (hasDemoTable)
-                            Connection.Execute("UPDATE PlayerDemoSeed SET PlayerID = ? WHERE PlayerID = ?", newID, player.PlayerID);
-                    }
+                    // COMPATIBILITY CONTRACT: identity is immutable during upgrades. Never regenerate,
+                    // truncate or pad existing IDs. Historical exports must merge on their exact IDs.
+                    Connection.Execute("CREATE TABLE IF NOT EXISTS LegacyPlayerIDs (PlayerID TEXT PRIMARY KEY NOT NULL)");
+                    Connection.Execute("INSERT OR IGNORE INTO LegacyPlayerIDs SELECT PlayerID FROM Players WHERE length(PlayerID) != 9 OR PlayerID GLOB '*[^0-9]*'");
+                    Connection.Execute("DROP TRIGGER IF EXISTS Players_NumericID_Insert");
+                    Connection.Execute("DROP TRIGGER IF EXISTS Players_NumericID_Update");
+                    const string invalidID = "NEW.PlayerID IS NULL OR NEW.PlayerID = '' OR ((length(NEW.PlayerID) != 9 OR NEW.PlayerID GLOB '*[^0-9]*') AND NOT EXISTS (SELECT 1 FROM LegacyPlayerIDs WHERE PlayerID = NEW.PlayerID))";
+                    Connection.Execute("CREATE TRIGGER Players_NumericID_Insert BEFORE INSERT ON Players WHEN " + invalidID + " BEGIN SELECT RAISE(ABORT, 'Player ID must be exactly 9 digits'); END");
+                    Connection.Execute("CREATE TRIGGER Players_NumericID_Update BEFORE UPDATE OF PlayerID ON Players WHEN " + invalidID + " BEGIN SELECT RAISE(ABORT, 'Player ID must be exactly 9 digits'); END");
+                    Connection.Execute("PRAGMA user_version = 5");
                 }
-                // Protect direct connection writes as well as validated service methods.
-                Connection.Execute("CREATE TRIGGER IF NOT EXISTS Players_NumericID_Insert BEFORE INSERT ON Players WHEN NEW.PlayerID IS NULL OR NEW.PlayerID = '' OR NEW.PlayerID GLOB '*[^0-9]*' BEGIN SELECT RAISE(ABORT, 'Player ID must contain digits only'); END");
-                Connection.Execute("CREATE TRIGGER IF NOT EXISTS Players_NumericID_Update BEFORE UPDATE OF PlayerID ON Players WHEN NEW.PlayerID IS NULL OR NEW.PlayerID = '' OR NEW.PlayerID GLOB '*[^0-9]*' BEGIN SELECT RAISE(ABORT, 'Player ID must contain digits only'); END");
-                Connection.Execute("PRAGMA user_version = 4");
             });
         }
         catch
@@ -160,7 +152,7 @@ public sealed class SQLitedatabase : IDisposable
     public PlayerEntry GetPlayer(string playerID)
     {
         EnsureOpen();
-        return Connection.Find<PlayerEntry>(RequireText(playerID, nameof(playerID)));
+        return Connection.Find<PlayerEntry>(PlayerTransferFormat.RequireIdentity(playerID));
     }
 
     /// <summary>Duplicate IDs throw SQLiteException; existing players are never overwritten.</summary>
@@ -174,7 +166,7 @@ public sealed class SQLitedatabase : IDisposable
     public bool UpdatePlayer(string originalPlayerID, PlayerEntry player)
     {
         EnsureOpen();
-        string original = RequireText(originalPlayerID, nameof(originalPlayerID));
+        string original = PlayerTransferFormat.RequireIdentity(originalPlayerID);
         PlayerEntry valid = Validate(player);
         return Connection.Execute(
             "UPDATE Players SET PlayerID = ?, PlayerName = ?, AllianceRank = ?, FurnaceLevel = ?, TotalPower = ?, Labyrint = ? WHERE PlayerID = ?",
@@ -185,21 +177,18 @@ public sealed class SQLitedatabase : IDisposable
     public bool RemovePlayer(string playerID)
     {
         EnsureOpen();
-        return Connection.Delete<PlayerEntry>(RequireText(playerID, nameof(playerID))) != 0;
+        return Connection.Delete<PlayerEntry>(PlayerTransferFormat.RequireIdentity(playerID)) != 0;
     }
 
+    // Wire format and SQLite schema versions are deliberately independent.
+    // Read PlayerTransferCompatibility.md before changing export/import or validation.
     public string ExportToText()
     {
         EnsureOpen();
-        var rows = new List<TransferPlayer>();
-        foreach (PlayerEntry player in GetAllPlayers()) rows.Add(new TransferPlayer(player));
-        return JsonUtility.ToJson(new TransferFile
-        {
-            format = ExportFormat, version = 1, players = rows.ToArray()
-        }, true);
+        return PlayerTransferFormat.WriteV1(GetAllPlayers());
     }
 
-    /// <summary>Exports UTF-8 JSON. Use a .txt extension for easy sharing.</summary>
+    /// <summary>Portable UTF-8 JSON text, not a copy of the SQLite database.</summary>
     public void ExportToFile(string filePath)
     {
         File.WriteAllText(filePath, ExportToText(), new UTF8Encoding(false));
@@ -208,53 +197,31 @@ public sealed class SQLitedatabase : IDisposable
     public int ImportFromFile(string filePath, PlayerImportMode mode = PlayerImportMode.Merge)
     {
         EnsureOpen();
-        return ImportFromText(File.ReadAllText(filePath, Encoding.UTF8), mode);
+        if (new FileInfo(filePath).Length > PlayerTransferFormat.MaxFileBytes)
+            throw new FormatException("The selected file is too large (maximum 16 MB).");
+        return ImportFromText(File.ReadAllText(filePath, new UTF8Encoding(false, true)), mode);
     }
 
-    /// <summary>
-    /// Validates the whole file before writing. All changes commit together or roll back.
-    /// Returns the number of incoming players. Unknown future formats are rejected.
-    /// </summary>
+    /// <summary>Incoming exact IDs win; unrelated local rows remain. Validation precedes one atomic transaction.</summary>
     public int ImportFromText(string text, PlayerImportMode mode = PlayerImportMode.Merge)
     {
         EnsureOpen();
         if (mode != PlayerImportMode.Merge && mode != PlayerImportMode.ReplaceAll)
             throw new ArgumentOutOfRangeException(nameof(mode));
-        if (string.IsNullOrWhiteSpace(text)) throw new FormatException("The import file is empty.");
-        TransferFile file;
-        try { file = JsonUtility.FromJson<TransferFile>(text); }
-        catch (ArgumentException ex) { throw new FormatException("The import file is not valid JSON.", ex); }
-        if (file == null || file.format != ExportFormat || file.version != 1 || file.players == null)
-            throw new FormatException("Unsupported or incomplete player export. Expected format wos-manager-players, version 1.");
-
-        var players = new List<PlayerEntry>();
-        var ids = new HashSet<string>(StringComparer.Ordinal);
-        foreach (TransferPlayer row in file.players)
-        {
-            if (row == null) throw new FormatException("The import contains an empty player.");
-            PlayerEntry player;
-            try
-            {
-                // Power is text in the transfer format to preserve 64-bit precision in other editors.
-                if (!long.TryParse(row.totalPower, System.Globalization.NumberStyles.None,
-                    System.Globalization.CultureInfo.InvariantCulture, out long power))
-                    throw new ArgumentException("Total power must be a non-negative 64-bit integer.");
-                player = Validate(new PlayerEntry
-                {
-                    PlayerID = row.playerID, PlayerName = row.playerName,
-                    AllianceRank = row.allianceRank, FurnaceLevel = ParseFurnaceLevel(row.furnaceLevel),
-                    TotalPower = power, Labyrint = ParseLabyrint(row.labyrint)
-                });
-            }
-            catch (ArgumentException ex) { throw new FormatException("Invalid imported player: " + ex.Message, ex); }
-            if (!ids.Add(player.PlayerID)) throw new FormatException("Duplicate player ID in import: " + player.PlayerID);
-            players.Add(player);
-        }
-
+        // Historical readers own validation. Tightening a current Add/Edit restriction must not
+        // silently make old backups unreadable. Future readers adapt their DTOs here as needed.
+        var players = PlayerTransferFormat.Read(text);
         Connection.RunInTransaction(() =>
         {
             if (mode == PlayerImportMode.ReplaceAll) Connection.DeleteAll<PlayerEntry>();
-            foreach (PlayerEntry player in players) Connection.InsertOrReplace(player);
+            foreach (PlayerEntry player in players)
+            {
+                // Legacy-only exception: preserve IDs from historical files, never silently remap them.
+                // AddPlayer and UpdatePlayer still require exactly nine ASCII digits.
+                if (!IsValidPlayerID(player.PlayerID))
+                    Connection.Execute("INSERT OR IGNORE INTO LegacyPlayerIDs (PlayerID) VALUES (?)", player.PlayerID);
+                Connection.InsertOrReplace(player);
+            }
         });
         return players.Count;
     }
@@ -267,7 +234,7 @@ public sealed class SQLitedatabase : IDisposable
         if (player.Labyrint < 0) throw new ArgumentOutOfRangeException(nameof(player.Labyrint));
         return new PlayerEntry
         {
-            PlayerID = allowLegacyID ? RequireText(player.PlayerID, "Player ID") : ValidatePlayerID(player.PlayerID),
+            PlayerID = allowLegacyID ? PlayerTransferFormat.RequireIdentity(player.PlayerID) : ValidatePlayerID(player.PlayerID),
             PlayerName = RequireText(player.PlayerName, "Player name"),
             AllianceRank = RequireText(player.AllianceRank, "Alliance rank"),
             FurnaceLevel = player.FurnaceLevel,
@@ -313,11 +280,18 @@ public sealed class SQLitedatabase : IDisposable
         [NotNull] public string Labyrint { get; set; }
         public LegacyPlayer() { }
     }
+    public static bool IsValidPlayerID(string value)
+    {
+        if (value == null || value.Length != 9) return false;
+        foreach (char character in value)
+            if (character < '0' || character > '9') return false;
+        return true;
+    }
+
     public static string ValidatePlayerID(string value)
     {
-        if (string.IsNullOrEmpty(value)) throw new ArgumentException("Player ID is required.");
-        foreach (char character in value)
-            if (character < '0' || character > '9') throw new ArgumentException("Player ID must contain only digits (0–9).");
+        if (!IsValidPlayerID(value))
+            throw new ArgumentException("Player ID must contain exactly 9 digits (0-9).");
         return value;
     }
 
@@ -326,7 +300,7 @@ public sealed class SQLitedatabase : IDisposable
         string id;
         do
         {
-            id = (1000000000UL + BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0) % 9000000000UL)
+            id = (100000000UL + BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0) % 900000000UL)
                 .ToString(System.Globalization.CultureInfo.InvariantCulture);
         } while (!usedIDs.Add(id));
         return id;
@@ -350,33 +324,4 @@ public sealed class SQLitedatabase : IDisposable
         disposed = true;
     }
 
-    [Serializable, UnityEngine.Scripting.PreserveAttribute]
-    private sealed class TransferFile
-    {
-        public string format;
-        public int version;
-        public TransferPlayer[] players;
-    }
-
-    [Serializable, UnityEngine.Scripting.PreserveAttribute]
-    private sealed class TransferPlayer
-    {
-        public string playerID;
-        public string playerName;
-        public string allianceRank;
-        public string furnaceLevel;
-        public string totalPower;
-        public string labyrint;
-
-        public TransferPlayer(PlayerEntry player)
-        {
-            playerID = player.PlayerID;
-            playerName = player.PlayerName;
-            allianceRank = player.AllianceRank;
-            furnaceLevel = player.FurnaceLevel.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            totalPower = player.TotalPower.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            // Keep the version-1 transfer format compatible; SQLite stores an INTEGER.
-            labyrint = player.Labyrint.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        }
-    }
 }

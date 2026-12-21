@@ -3,7 +3,11 @@ using UnityEngine.SceneManagement;
 
 public class MenuButtons : MonoBehaviour
 {
-    
+    [SerializeField] private PlayerTransferPopup transferPopupPrefab;
+
+    public void ExportPlayers() => PlayerFileTransfer.Export(transferPopupPrefab);
+    public void ImportPlayers() => PlayerFileTransfer.Import(transferPopupPrefab);
+
     public void BuffSharing()
     {
         SceneManager.LoadSceneAsync(1);
