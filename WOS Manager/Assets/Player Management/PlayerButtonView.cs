@@ -9,6 +9,8 @@ using UnityEngine.SceneManagement;
 public sealed class PlayerButtonView : MonoBehaviour
 {
     public string PlayerID { get; private set; }
+    [SerializeField] private RemovePlayerPopup removePlayerPopupPrefab;
+    private string playerName;
 
     private void Awake()
     {
@@ -32,20 +34,29 @@ public sealed class PlayerButtonView : MonoBehaviour
     private void RemovePlayer()
     {
         if (string.IsNullOrEmpty(PlayerID)) return;
-        try
+        if (removePlayerPopupPrefab == null)
         {
+            Debug.LogError("Assign the Remove Player Popup prefab before removing players.", this);
+            return;
+        }
+        string requestedID = PlayerID;
+        RemovePlayerPopup.Show(removePlayerPopupPrefab, this, playerName, requestedID, () =>
+        {
+            // A refresh/rebind must never delete a different player than the one confirmed.
+            if (this == null || !isActiveAndEnabled || PlayerID != requestedID) return false;
             using (var database = new SQLitedatabase())
-                database.RemovePlayer(PlayerID);
+                database.RemovePlayer(requestedID);
             gameObject.SetActive(false);
             Destroy(gameObject);
-        }
-        catch (Exception exception) { Debug.LogException(exception, this); }
+            return true;
+        });
     }
 
     public void Bind(PlayerEntry player)
     {
         if (player == null) throw new ArgumentNullException(nameof(player));
         PlayerID = player.PlayerID;
+        playerName = player.PlayerName;
         SetLabel("NAME", player.PlayerName);
         SetLabel("XYZ ID", player.PlayerID);
         SetLabel("Rank num", player.AllianceRank);

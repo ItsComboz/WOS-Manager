@@ -3819,7 +3819,7 @@ PrefabInstance:
     - target: {fileID: 8800847534073523410, guid: 8a6efcd0719f35a48a9632735387f885, type: 3}
       propertyPath: m_Camera
       value: 
-      objectReference: {fileID: 286646393}
+      objectReference: {fileID: 0}
     - target: {fileID: 8800847534073523410, guid: 8a6efcd0719f35a48a9632735387f885, type: 3}
       propertyPath: m_RenderMode
       value: 1

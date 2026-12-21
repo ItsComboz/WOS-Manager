@@ -407,7 +407,7 @@ PrefabInstance:
     - target: {fileID: 3419717977899438181, guid: df3b2fd4db77193458d488781ab5cb76, type: 3}
       propertyPath: m_Camera
       value: 
-      objectReference: {fileID: 519420031}
+      objectReference: {fileID: 0}
     - target: {fileID: 7071757169313998943, guid: df3b2fd4db77193458d488781ab5cb76, type: 3}
       propertyPath: m_text
       value: 'Export List

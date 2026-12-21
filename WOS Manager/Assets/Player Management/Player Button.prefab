@@ -838,6 +838,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdff7b29717345e8b8c554ebdb77e4bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerButtonView
+  removePlayerPopupPrefab: {fileID: 105, guid: 39c1a8e4403745eaad36169252217ecf, type: 3}
 --- !u!114 &8780954551417025999
 MonoBehaviour:
   m_ObjectHideFlags: 0

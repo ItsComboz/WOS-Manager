@@ -1,0 +1,124 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+/// <summary>Scene-local modal. Art is authored on the prefab's standard UI Images.</summary>
+public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler
+{
+    [Header("Layout and content")]
+    [SerializeField] private RectTransform safeArea;
+    [SerializeField] private RectTransform panel;
+    [SerializeField] private TMP_Text playerLabel;
+    [SerializeField] private TMP_Text playerIDLabel;
+    [SerializeField] private TMP_Text messageLabel;
+    [Header("Actions — keep these references when changing artwork")]
+    [SerializeField] private Button removeButton;
+    [SerializeField] private Button cancelButton;
+
+    private static RemovePlayerPopup activePopup;
+    private Func<bool> confirm;
+    private MonoBehaviour owner;
+    private GameObject previousSelection;
+    private bool finished;
+    private bool submitting;
+    private Rect lastSafeArea;
+    private Vector2 lastScreenSize;
+
+    public static void Show(RemovePlayerPopup prefab, MonoBehaviour owner,
+        string playerName, string playerID, Func<bool> confirm)
+    {
+        if (activePopup != null) return;
+        var popup = Instantiate(prefab);
+        SceneManager.MoveGameObjectToScene(popup.gameObject, owner.gameObject.scene);
+        activePopup = popup;
+        popup.owner = owner;
+        popup.confirm = confirm;
+        popup.playerLabel.richText = false;
+        popup.playerLabel.text = playerName;
+        popup.playerIDLabel.richText = false;
+        popup.playerIDLabel.text = "ID: " + playerID;
+        popup.previousSelection = EventSystem.current != null
+            ? EventSystem.current.currentSelectedGameObject : null;
+        popup.RefreshLayout();
+        popup.cancelButton.Select();
+    }
+
+    private void Awake()
+    {
+        removeButton.onClick.AddListener(Confirm);
+        cancelButton.onClick.AddListener(Cancel);
+    }
+
+    private void Update()
+    {
+        if (owner == null || !owner.isActiveAndEnabled) { Cancel(); return; }
+        if (lastSafeArea != Screen.safeArea || lastScreenSize != new Vector2(Screen.width, Screen.height))
+            RefreshLayout();
+#if ENABLE_INPUT_SYSTEM
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Cancel();
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetKeyDown(KeyCode.Escape)) Cancel();
+#endif
+    }
+
+    private void RefreshLayout()
+    {
+        if (Screen.width <= 0 || Screen.height <= 0) return;
+        lastSafeArea = Screen.safeArea;
+        lastScreenSize = new Vector2(Screen.width, Screen.height);
+        safeArea.anchorMin = new Vector2(lastSafeArea.xMin / Screen.width, lastSafeArea.yMin / Screen.height);
+        safeArea.anchorMax = new Vector2(lastSafeArea.xMax / Screen.width, lastSafeArea.yMax / Screen.height);
+        Canvas.ForceUpdateCanvases();
+        // Fit portrait, landscape and notched displays without shrinking the backdrop.
+        float scale = Mathf.Min(1f, (safeArea.rect.width - 32f) / panel.sizeDelta.x,
+            (safeArea.rect.height - 32f) / panel.sizeDelta.y);
+        panel.localScale = Vector3.one * Mathf.Max(0.1f, scale);
+    }
+
+    private void Confirm()
+    {
+        if (finished || submitting || confirm == null) return;
+        submitting = true;
+        removeButton.interactable = false;
+        try
+        {
+            if (confirm()) { Close(); return; }
+            messageLabel.text = "This player has changed. Cancel and select the player again.";
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception, this);
+            messageLabel.text = "Could not remove this player. Please cancel and try again.";
+        }
+        finally { submitting = false; }
+        // No blind retry after an uncertain failure. Cancel always remains available.
+        cancelButton.Select();
+    }
+
+    public void OnCancel(BaseEventData eventData) { Cancel(); eventData.Use(); }
+    private void Cancel() { if (!submitting) Close(); }
+
+    private void Close()
+    {
+        if (finished) return;
+        finished = true;
+        confirm = null;
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+    }
+
+    private void OnDisable()
+    {
+        confirm = null;
+        finished = true;
+        if (activePopup == this) activePopup = null;
+        if (EventSystem.current != null && previousSelection != null && previousSelection.activeInHierarchy)
+            EventSystem.current.SetSelectedGameObject(previousSelection);
+    }
+}
