@@ -286,7 +286,7 @@ GameObject:
   - component: {fileID: 7188202570782231902}
   - component: {fileID: 8223023188354063057}
   m_Layer: 5
-  m_Name: Selected player
+  m_Name: User selected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -507,7 +507,7 @@ GameObject:
   - component: {fileID: 1617490957680420996}
   - component: {fileID: 3169369363034106752}
   m_Layer: 5
-  m_Name: Add selection
+  m_Name: Swap Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
