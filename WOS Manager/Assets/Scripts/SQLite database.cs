@@ -16,6 +16,7 @@ public sealed class PlayerEntry
     public int FurnaceLevel { get; set; }
     public long TotalPower { get; set; }
     public int Labyrint { get; set; }
+    public int LastBuffWeek { get; set; } // Zero means no known buff.
 }
 
 public enum PlayerImportMode
@@ -33,7 +34,7 @@ public enum PlayerImportMode
 public sealed class SQLitedatabase : IDisposable
 {
     public const string DefaultDatabaseName = "wos-manager.db3";
-    private const int SchemaVersion = 5;
+    private const int SchemaVersion = 6;
     private bool disposed;
 
     public string DatabasePath { get; }
@@ -88,8 +89,16 @@ public sealed class SQLitedatabase : IDisposable
                     const string invalidID = "NEW.PlayerID IS NULL OR NEW.PlayerID = '' OR ((length(NEW.PlayerID) != 9 OR NEW.PlayerID GLOB '*[^0-9]*') AND NOT EXISTS (SELECT 1 FROM LegacyPlayerIDs WHERE PlayerID = NEW.PlayerID))";
                     Connection.Execute("CREATE TRIGGER Players_NumericID_Insert BEFORE INSERT ON Players WHEN " + invalidID + " BEGIN SELECT RAISE(ABORT, 'Player ID must be exactly 9 digits'); END");
                     Connection.Execute("CREATE TRIGGER Players_NumericID_Update BEFORE UPDATE OF PlayerID ON Players WHEN " + invalidID + " BEGIN SELECT RAISE(ABORT, 'Player ID must be exactly 9 digits'); END");
-                    Connection.Execute("PRAGMA user_version = 5");
                 }
+                if (version < 6)
+                {
+                    // CreateTable adds LastBuffWeek to existing Players tables.
+                    Connection.Execute("UPDATE Players SET LastBuffWeek = ? - 1 - abs(random() % 52) WHERE LastBuffWeek IS NULL OR LastBuffWeek = 0", CurrentWeek);
+                    Connection.Execute("CREATE TABLE BuffSlots (Slot INTEGER PRIMARY KEY, Week INTEGER NOT NULL, PlayerID TEXT)");
+                    Connection.Execute("CREATE TRIGGER BuffPlayerEdited AFTER UPDATE OF PlayerID ON Players BEGIN UPDATE BuffSlots SET PlayerID = NEW.PlayerID WHERE PlayerID = OLD.PlayerID; END");
+                    Connection.Execute("PRAGMA user_version = 6");
+                }
+                FinishPastWeeks(CurrentWeek);
             });
         }
         catch
@@ -97,6 +106,48 @@ public sealed class SQLitedatabase : IDisposable
             Connection.Dispose();
             throw;
         }
+    }
+
+    // Continuous week number: 0001-01-01 was a Monday. No year-boundary special cases.
+    public static int CurrentWeek => (int)(DateTime.Today.Ticks / TimeSpan.TicksPerDay / 7) + 1;
+
+    private void FinishPastWeeks(int week)
+    {
+        Connection.Execute(@"UPDATE Players SET LastBuffWeek =
+            (SELECT MAX(Week) FROM BuffSlots WHERE PlayerID = Players.PlayerID AND Week < ?)
+            WHERE PlayerID IN (SELECT PlayerID FROM BuffSlots WHERE Week < ?)", week, week);
+        Connection.Execute("DELETE FROM BuffSlots WHERE Week < ?", week);
+    }
+
+    [UnityEngine.Scripting.Preserve, Table("BuffSlots")]
+    public sealed class BuffSlot
+    {
+        [PrimaryKey] public int Slot { get; set; }
+        public int Week { get; set; }
+        public string PlayerID { get; set; }
+    }
+
+    public List<string> LoadSlots(int week)
+    {
+        var ids = new List<string>();
+        foreach (var row in Connection.Table<BuffSlot>().Where(s => s.Week == week).OrderBy(s => s.Slot))
+            ids.Add(row.PlayerID);
+        return ids;
+    }
+
+    public bool SaveSlots(int week, List<string> ids)
+    {
+        if (ids.Count == 0 || week != CurrentWeek) return false;
+        var selected = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string id in ids)
+            if (id != null && !selected.Add(id)) return false;
+        Connection.RunInTransaction(() =>
+        {
+            Connection.Execute("DELETE FROM BuffSlots WHERE Week = ?", week);
+            for (int i = 0; i < ids.Count; i++)
+                Connection.Execute("INSERT INTO BuffSlots (Slot, Week, PlayerID) VALUES (?, ?, ?)", i, week, ids[i]);
+        });
+        return true;
     }
 
     public int Count { get { EnsureOpen(); return Connection.Table<PlayerEntry>().Count(); } }
@@ -124,7 +175,8 @@ public sealed class SQLitedatabase : IDisposable
                         AllianceRank = "R" + rank,
                         FurnaceLevel = random.Next(1, 14),
                         TotalPower = (long)random.Next(20, 500) * 1000000 + random.Next(1000000),
-                        Labyrint = random.Next(1, 2001)
+                        Labyrint = random.Next(1, 2001),
+                        LastBuffWeek = CurrentWeek - random.Next(1, 53)
                     });
                     Connection.Execute("INSERT INTO PlayerDemoSeed (PlayerID) VALUES (?)", id);
                 }
@@ -139,6 +191,7 @@ public sealed class SQLitedatabase : IDisposable
         {
             Connection.Execute("CREATE TABLE IF NOT EXISTS PlayerDemoSeed (PlayerID TEXT PRIMARY KEY NOT NULL)");
             Connection.Execute("DELETE FROM Players WHERE PlayerID IN (SELECT PlayerID FROM PlayerDemoSeed)");
+            ClearMissingSelections();
         });
     }
 
@@ -177,8 +230,17 @@ public sealed class SQLitedatabase : IDisposable
     public bool RemovePlayer(string playerID)
     {
         EnsureOpen();
-        return Connection.Delete<PlayerEntry>(PlayerTransferFormat.RequireIdentity(playerID)) != 0;
+        bool removed = false;
+        Connection.RunInTransaction(() =>
+        {
+            removed = Connection.Delete<PlayerEntry>(PlayerTransferFormat.RequireIdentity(playerID)) != 0;
+            ClearMissingSelections();
+        });
+        return removed;
     }
+
+    private void ClearMissingSelections() =>
+        Connection.Execute("UPDATE BuffSlots SET PlayerID = NULL WHERE PlayerID NOT IN (SELECT PlayerID FROM Players)");
 
     // Wire format and SQLite schema versions are deliberately independent.
     // Read PlayerTransferCompatibility.md before changing export/import or validation.
@@ -222,6 +284,7 @@ public sealed class SQLitedatabase : IDisposable
                     Connection.Execute("INSERT OR IGNORE INTO LegacyPlayerIDs (PlayerID) VALUES (?)", player.PlayerID);
                 Connection.InsertOrReplace(player);
             }
+            ClearMissingSelections();
         });
         return players.Count;
     }
@@ -239,7 +302,8 @@ public sealed class SQLitedatabase : IDisposable
             AllianceRank = RequireText(player.AllianceRank, "Alliance rank"),
             FurnaceLevel = player.FurnaceLevel,
             TotalPower = player.TotalPower,
-            Labyrint = player.Labyrint
+            Labyrint = player.Labyrint,
+            LastBuffWeek = player.LastBuffWeek
         };
     }
 

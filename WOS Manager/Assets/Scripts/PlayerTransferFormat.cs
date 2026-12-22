@@ -26,7 +26,8 @@ public static class PlayerTransferFormat
                 ["allianceRank"] = p.AllianceRank,
                 ["furnaceLevel"] = p.FurnaceLevel.ToString(CultureInfo.InvariantCulture),
                 ["totalPower"] = p.TotalPower.ToString(CultureInfo.InvariantCulture),
-                ["labyrint"] = p.Labyrint.ToString(CultureInfo.InvariantCulture)
+                ["labyrint"] = p.Labyrint.ToString(CultureInfo.InvariantCulture),
+                ["lastBuffWeek"] = p.LastBuffWeek.ToString(CultureInfo.InvariantCulture)
             });
         string text = new JObject { ["format"] = Format, ["version"] = 1, ["players"] = rows }.ToString(Formatting.Indented);
         // Never create a backup this release cannot read back.
@@ -76,7 +77,8 @@ public static class PlayerTransferFormat
                 PlayerID = id, PlayerName = name.Trim(), AllianceRank = rank.Trim(),
                 FurnaceLevel = FurnaceV1(Text(row, "furnaceLevel", "0", true)),
                 TotalPower = Number(Text(row, "totalPower", "0"), "Total power", long.MaxValue),
-                Labyrint = (int)Number(Text(row, "labyrint", "0", true), "Labyrint", int.MaxValue, true)
+                Labyrint = (int)Number(Text(row, "labyrint", "0", true), "Labyrint", int.MaxValue, true),
+                LastBuffWeek = (int)Number(Text(row, "lastBuffWeek", "0", true), "Last buff week", 521723, true)
             });
         }
         return result;

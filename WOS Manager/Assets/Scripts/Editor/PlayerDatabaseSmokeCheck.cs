@@ -133,7 +133,9 @@ public static class PlayerDatabaseSmokeCheck
             using (var old = new SQLite.SQLiteConnection(path))
             {
                 old.Execute("DROP TRIGGER Players_NumericID_Insert");
-                old.Execute("INSERT INTO Players VALUES ('9876543210', 'V4 player', 'R1', 0, 0, 0)");
+                old.Execute("DROP TRIGGER BuffPlayerEdited");
+                old.Execute("DROP TABLE BuffSlots");
+                old.Execute("INSERT INTO Players (PlayerID, PlayerName, AllianceRank, FurnaceLevel, TotalPower, Labyrint) VALUES ('9876543210', 'V4 player', 'R1', 0, 0, 0)");
                 old.Execute("PRAGMA user_version = 4");
             }
             using (var migrated = new SQLitedatabase(name))

@@ -10,6 +10,7 @@ public class CategoryManager : MonoBehaviour
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private PlayerSortMode sortMode = PlayerSortMode.LabyrintDescending;
     [SerializeField] private bool seedTestPlayers = true;
+    [SerializeField] private bool selectForBuff;
     private readonly Dictionary<string, Transform> containers = new Dictionary<string, Transform>();
     private readonly List<GameObject> rows = new List<GameObject>();
     private SQLitedatabase database;
@@ -49,6 +50,11 @@ public class CategoryManager : MonoBehaviour
     {
         if (database == null) return;
         List<PlayerEntry> players = database.GetAllPlayers();
+        if (selectForBuff)
+        {
+            var taken = BuffSharing.OtherSelectedIds(database);
+            players.RemoveAll(player => taken.Contains(player.PlayerID));
+        }
         players.Sort(customComparison ?? ComparePlayers);
         foreach (GameObject row in rows)
             if (row != null) { row.SetActive(false); Destroy(row); }
@@ -68,6 +74,12 @@ public class CategoryManager : MonoBehaviour
             position.z = 0;
             row.transform.localPosition = position;
             row.GetComponent<PlayerButtonView>().Bind(player);
+            if (selectForBuff)
+            {
+                var button = row.transform.Find("Player Header").GetComponent<UnityEngine.UI.Button>();
+                button.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
+                button.onClick.AddListener(() => BuffSharing.Choose(database, player.PlayerID));
+            }
             row.transform.SetAsLastSibling();
             row.SetActive(true);
         }
