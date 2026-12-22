@@ -423,6 +423,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &672435100035100001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8872451748004254320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c857dd83545b46aa86aed843b8abc100, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SafePageLayout
+  background: {fileID: 3987470718230530836}
+  designSize: {x: 800, y: 1700}
 --- !u!1 &8872451748004254320
 GameObject:
   m_ObjectHideFlags: 0
@@ -435,6 +449,7 @@ GameObject:
   - component: {fileID: 8800847534073523410}
   - component: {fileID: 9153357166156650396}
   - component: {fileID: 8855556869885215807}
+  - component: {fileID: 672435100035100001}
   m_Layer: 5
   m_Name: Setup page
   m_TagString: Untagged

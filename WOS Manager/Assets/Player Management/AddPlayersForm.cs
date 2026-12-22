@@ -3,7 +3,6 @@ using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public sealed class AddPlayersForm : MonoBehaviour
 {
@@ -63,6 +62,7 @@ public sealed class AddPlayersForm : MonoBehaviour
 
     public void SavePlayer()
     {
+        if (MenuButtons.Blocked) return;
         if (database == null)
         {
             ShowErrorPopup("Could not save player: the database is unavailable.");
@@ -98,8 +98,7 @@ public sealed class AddPlayersForm : MonoBehaviour
             playerIDField.SetTextWithoutNotify(string.Empty);
             playerPowerField.SetTextWithoutNotify(string.Empty);
             playerLabyrintField.SetTextWithoutNotify(string.Empty);
-            playerNameField.ActivateInputField();
-            SceneManager.LoadSceneAsync(2);
+            MenuButtons.Navigate("Manage Members");
         }
         catch (ArgumentException exception) { ShowErrorPopup(exception.Message); }
         catch (FormatException exception) { ShowErrorPopup(exception.Message); }

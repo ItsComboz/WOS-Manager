@@ -7,6 +7,7 @@ public class ExpandableCategory : MonoBehaviour
     [SerializeField] private GameObject playerContainer;
     [SerializeField] private RectTransform arrow;
     [SerializeField] private bool startExpanded = false;
+    private float nextToggle;
 
     private void Awake()
     {
@@ -15,6 +16,8 @@ public class ExpandableCategory : MonoBehaviour
 
     public void ToggleCategory()
     {
+        if (MenuButtons.Blocked || Time.unscaledTime < nextToggle) return;
+        nextToggle = Time.unscaledTime + 0.2f;
         if (playerContainer != null)
             SetExpanded(!playerContainer.activeSelf);
     }

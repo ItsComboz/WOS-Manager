@@ -64,12 +64,16 @@ public static class RemovePlayerPopupSmokeCheck
                 popup = UnityEngine.Object.FindAnyObjectByType<RemovePlayerPopup>();
                 var button = ButtonFor(popup, "Remove");
                 button.onClick.Invoke();
+                Check(db.Count == 1 && calls == 0, "Opening double tap cannot confirm");
+                await Awaitable.WaitForSecondsAsync(0.35f);
+                button.onClick.Invoke();
                 button.onClick.Invoke();
                 Check(db.Count == 0 && calls == 1, "Confirmation deletes exactly once even with repeated taps");
                 await Task.Yield();
 
                 RemovePlayerPopup.Show(prefab, row, "Changed player", row.PlayerID, () => false);
                 popup = UnityEngine.Object.FindAnyObjectByType<RemovePlayerPopup>();
+                await Awaitable.WaitForSecondsAsync(0.35f);
                 ButtonFor(popup, "Remove").onClick.Invoke();
                 Check(popup.gameObject.activeSelf && !ButtonFor(popup, "Remove").interactable,
                     "Stale target keeps dialog open and prevents retry");

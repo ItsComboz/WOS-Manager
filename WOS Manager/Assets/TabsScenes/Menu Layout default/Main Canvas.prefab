@@ -1183,6 +1183,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &672435100035100001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9182511635413415484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c857dd83545b46aa86aed843b8abc100, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SafePageLayout
+  background: {fileID: 4955364100318358166}
+  designSize: {x: 800, y: 1400}
 --- !u!1 &9182511635413415484
 GameObject:
   m_ObjectHideFlags: 0
@@ -1195,6 +1209,7 @@ GameObject:
   - component: {fileID: 3419717977899438181}
   - component: {fileID: 2527626096600298776}
   - component: {fileID: 8724927875758467410}
+  - component: {fileID: 672435100035100001}
   m_Layer: 5
   m_Name: Main Canvas
   m_TagString: Untagged

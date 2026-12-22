@@ -3,7 +3,6 @@ using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 /// <summary>Binds the six named value labels, leaving static captions unchanged.</summary>
 public sealed class PlayerButtonView : MonoBehaviour
@@ -26,14 +25,14 @@ public sealed class PlayerButtonView : MonoBehaviour
 
     private void EditPlayer()
     {
-        if (string.IsNullOrEmpty(PlayerID)) return;
+        if (MenuButtons.Blocked || string.IsNullOrEmpty(PlayerID)) return;
         AddPlayersForm.PlayerToEdit = PlayerID;
-        SceneManager.LoadSceneAsync("Add Players");
+        MenuButtons.Navigate("Add Players");
     }
 
     private void RemovePlayer()
     {
-        if (string.IsNullOrEmpty(PlayerID)) return;
+        if (MenuButtons.Blocked || string.IsNullOrEmpty(PlayerID)) return;
         if (removePlayerPopupPrefab == null)
         {
             Debug.LogError("Assign the Remove Player Popup prefab before removing players.", this);

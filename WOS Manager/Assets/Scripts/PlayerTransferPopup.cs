@@ -3,9 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 /// <summary>Reusable confirmation/progress/result popup. Image artwork stays editable in the prefab.</summary>
 public sealed class PlayerTransferPopup : MonoBehaviour, ICancelHandler
@@ -20,6 +17,8 @@ public sealed class PlayerTransferPopup : MonoBehaviour, ICancelHandler
     [SerializeField] private TMP_Text confirmLabel;
     [SerializeField] private TMP_Text cancelLabel;
     private Action confirm;
+    private static PlayerTransferPopup activePopup;
+    private float confirmAfter;
     private Action dismissed;
     private bool busy;
     private bool closed;
@@ -27,9 +26,24 @@ public sealed class PlayerTransferPopup : MonoBehaviour, ICancelHandler
     private Rect lastSafeArea;
     private Vector2 lastScreenSize;
 
+    public static bool IsOpen => activePopup != null;
+    public static bool TryCancel()
+    {
+        if (!IsOpen) return false;
+        // A busy native transfer owns Back until it returns a result.
+        activePopup.Close();
+        return true;
+    }
+
+    private void OnDisable()
+    {
+        if (activePopup == this) activePopup = null;
+    }
+
     public static PlayerTransferPopup Open(PlayerTransferPopup prefab, Transform parent, Action dismissed)
     {
         var popup = Instantiate(prefab, parent, false);
+        activePopup = popup;
         popup.dismissed = dismissed;
         popup.previousSelection = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
         popup.Fit();
@@ -40,7 +54,7 @@ public sealed class PlayerTransferPopup : MonoBehaviour, ICancelHandler
     {
         confirmButton.onClick.AddListener(() =>
         {
-            if (busy || closed || confirm == null) return;
+            if (busy || closed || confirm == null || Time.unscaledTime < confirmAfter) return;
             var action = confirm;
             confirm = null; // A second tap can never start another export.
             busy = true;
@@ -54,6 +68,8 @@ public sealed class PlayerTransferPopup : MonoBehaviour, ICancelHandler
 
     public void AskExport(int count, Action action)
     {
+        confirmAfter = Time.unscaledTime + 0.3f;
+        confirmButton.interactable = false;
         title.text = "Export players?";
         detail.text = count + (count == 1 ? " player" : " players");
         message.text = "Save a portable text backup. Your database will not change.";
@@ -97,12 +113,9 @@ public sealed class PlayerTransferPopup : MonoBehaviour, ICancelHandler
 
     private void Update()
     {
+        if (confirm != null && !confirmButton.interactable && Time.unscaledTime >= confirmAfter)
+            confirmButton.interactable = true;
         if (lastSafeArea != Screen.safeArea || lastScreenSize != new Vector2(Screen.width, Screen.height)) Fit();
-#if ENABLE_INPUT_SYSTEM
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
-#elif ENABLE_LEGACY_INPUT_MANAGER
-        if (Input.GetKeyDown(KeyCode.Escape)) Close();
-#endif
     }
 
     private void Fit()
@@ -121,6 +134,7 @@ public sealed class PlayerTransferPopup : MonoBehaviour, ICancelHandler
     private void Close()
     {
         if (busy || closed) return;
+        MenuButtons.SuppressRepeat();
         closed = true;
         if (EventSystem.current != null && previousSelection != null && previousSelection.activeInHierarchy)
             EventSystem.current.SetSelectedGameObject(previousSelection);

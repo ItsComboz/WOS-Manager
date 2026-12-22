@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public sealed class BuffSharing : MonoBehaviour
@@ -26,7 +25,12 @@ public sealed class BuffSharing : MonoBehaviour
         foreach (Transform child in transform)
             if (child != controls && child != clearSelected && child.TryGetComponent<Button>(out _))
                 rows.Add(child.gameObject);
-        clearSelected.GetComponent<Button>().onClick.AddListener(() => Reload(clear: true));
+        clearSelected.GetComponent<Button>().onClick.AddListener(() =>
+        {
+            if (MenuButtons.Blocked) return;
+            MenuButtons.SuppressRepeat();
+            Reload(clear: true);
+        });
         remove = controls.Find("Remove selection").GetComponent<Button>();
         remove.onClick.AddListener(() => Resize(-1));
         controls.Find("Add selection").GetComponent<Button>().onClick.AddListener(() => Resize(1));
@@ -90,10 +94,11 @@ public sealed class BuffSharing : MonoBehaviour
         }
         button.onClick.AddListener(() =>
         {
+            if (MenuButtons.Blocked) return;
             if (week != SQLitedatabase.CurrentWeek) { Reload(); return; }
             pickingWeek = week;
             pickingIndex = index;
-            SceneManager.LoadScene("Buff Player Selection");
+            MenuButtons.Navigate("Buff Player Selection");
         });
     }
 
@@ -106,6 +111,7 @@ public sealed class BuffSharing : MonoBehaviour
 
     public static void Choose(SQLitedatabase db, string id)
     {
+        if (MenuButtons.Blocked) return;
         var slots = db.LoadSlots(pickingWeek);
         if (pickingWeek == SQLitedatabase.CurrentWeek && pickingIndex < slots.Count)
         {
@@ -113,12 +119,14 @@ public sealed class BuffSharing : MonoBehaviour
             db.SaveSlots(pickingWeek, slots);
         }
         pickingWeek = 0;
-        SceneManager.LoadScene("Buff Sharing");
+        MenuButtons.Navigate("Buff Sharing");
     }
 
     private void Resize(int delta)
     {
+        if (MenuButtons.Blocked) return;
         if (delta < 0 && ids.Count <= 1) return;
+        MenuButtons.SuppressRepeat();
         var updated = new List<string>(ids);
         if (delta > 0) updated.Add(null);
         else updated.RemoveAt(updated.Count - 1);
@@ -140,6 +148,8 @@ public sealed class BuffSharing : MonoBehaviour
 
     public void SaveAndCopy()
     {
+        if (MenuButtons.Blocked) return;
+        MenuButtons.SuppressRepeat();
         var names = new List<string>();
         using (var db = new SQLitedatabase())
         {

@@ -4,9 +4,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 /// <summary>Scene-local modal. Art is authored on the prefab's standard UI Images.</summary>
 public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerClickHandler
@@ -22,6 +19,15 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerC
     [SerializeField] private Button cancelButton;
 
     private static RemovePlayerPopup activePopup;
+    public static bool IsOpen => activePopup != null;
+    public static bool TryCancel()
+    {
+        if (!IsOpen) return false;
+        activePopup.Cancel();
+        return true;
+    }
+
+    private float confirmAfter;
     private Func<bool> confirm;
     private string failureMessage = "Could not remove this player. Please cancel and try again.";
     private MonoBehaviour owner;
@@ -89,6 +95,8 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerC
 
     private void Awake()
     {
+        confirmAfter = Time.unscaledTime + 0.3f;
+        removeButton.interactable = false;
         removeButton.onClick.AddListener(Confirm);
         cancelButton.onClick.AddListener(Cancel);
     }
@@ -96,13 +104,10 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerC
     private void Update()
     {
         if (owner == null || !owner.isActiveAndEnabled) { Cancel(); return; }
+        if (confirm != null && !removeButton.interactable && Time.unscaledTime >= confirmAfter)
+            removeButton.interactable = true;
         if (lastSafeArea != Screen.safeArea || lastScreenSize != new Vector2(Screen.width, Screen.height))
             RefreshLayout();
-#if ENABLE_INPUT_SYSTEM
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Cancel();
-#elif ENABLE_LEGACY_INPUT_MANAGER
-        if (Input.GetKeyDown(KeyCode.Escape)) Cancel();
-#endif
     }
 
     private void RefreshLayout()
@@ -121,12 +126,14 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerC
 
     private void Confirm()
     {
-        if (finished || submitting || confirm == null) return;
+        if (finished || submitting || confirm == null || Time.unscaledTime < confirmAfter) return;
         submitting = true;
         removeButton.interactable = false;
+        var action = confirm;
+        confirm = null;
         try
         {
-            if (confirm()) { Close(); return; }
+            if (action()) { Close(); return; }
             messageLabel.text = "This player has changed. Cancel and select the player again.";
         }
         catch (Exception exception)
@@ -152,6 +159,7 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerC
     private void Close()
     {
         if (finished) return;
+        MenuButtons.SuppressRepeat();
         finished = true;
         confirm = null;
         gameObject.SetActive(false);
