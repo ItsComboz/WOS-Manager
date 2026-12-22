@@ -4,6 +4,16 @@ using UnityEngine.SceneManagement;
 public class MenuButtons : MonoBehaviour
 {
     [SerializeField] private PlayerTransferPopup transferPopupPrefab;
+    [SerializeField] private RemovePlayerPopup resetMembersPopupPrefab;
+
+    public void ResetMembers()
+    {
+        RemovePlayerPopup.ShowReset(resetMembersPopupPrefab, this, () =>
+        {
+            using (var database = new SQLitedatabase())
+                database.ResetMembers();
+        });
+    }
 
     public void ExportPlayers() => PlayerFileTransfer.Export(transferPopupPrefab);
     public void ImportPlayers() => PlayerFileTransfer.Import(transferPopupPrefab);

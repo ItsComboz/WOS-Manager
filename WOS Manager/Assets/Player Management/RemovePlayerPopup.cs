@@ -23,6 +23,7 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerC
 
     private static RemovePlayerPopup activePopup;
     private Func<bool> confirm;
+    private string failureMessage = "Could not remove this player. Please cancel and try again.";
     private MonoBehaviour owner;
     private GameObject previousSelection;
     private bool finished;
@@ -34,16 +35,32 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerC
     public static void Show(RemovePlayerPopup prefab, MonoBehaviour owner,
         string playerName, string playerID, Func<bool> confirm)
     {
+        ShowConfirmation(prefab, owner, confirm, playerName, playerID);
+    }
+
+    public static void ShowReset(RemovePlayerPopup prefab, MonoBehaviour owner, Action reset)
+    {
+        ShowConfirmation(prefab, owner, () => { reset(); return true; }, null, null, true);
+    }
+
+    private static void ShowConfirmation(RemovePlayerPopup prefab, MonoBehaviour owner,
+        Func<bool> confirm, string playerName, string playerID, bool reset = false)
+    {
         if (activePopup != null) return;
         var popup = Instantiate(prefab);
         SceneManager.MoveGameObjectToScene(popup.gameObject, owner.gameObject.scene);
         activePopup = popup;
         popup.owner = owner;
         popup.confirm = confirm;
-        popup.playerLabel.richText = false;
-        popup.playerLabel.text = playerName;
-        popup.playerIDLabel.richText = false;
-        popup.playerIDLabel.text = "ID: " + playerID;
+        if (reset)
+            popup.failureMessage = "Could not reset members. Please cancel and try again.";
+        else
+        {
+            popup.playerLabel.richText = false;
+            popup.playerLabel.text = playerName;
+            popup.playerIDLabel.richText = false;
+            popup.playerIDLabel.text = "ID: " + playerID;
+        }
         popup.previousSelection = EventSystem.current != null
             ? EventSystem.current.currentSelectedGameObject : null;
         popup.RefreshLayout();
@@ -115,7 +132,7 @@ public sealed class RemovePlayerPopup : MonoBehaviour, ICancelHandler, IPointerC
         catch (Exception exception)
         {
             Debug.LogException(exception, this);
-            messageLabel.text = "Could not remove this player. Please cancel and try again.";
+            messageLabel.text = failureMessage;
         }
         finally { submitting = false; }
         // No blind retry after an uncertain failure. Cancel always remains available.

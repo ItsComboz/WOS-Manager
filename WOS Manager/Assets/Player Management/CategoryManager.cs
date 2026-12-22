@@ -11,6 +11,7 @@ public class CategoryManager : MonoBehaviour
     [SerializeField] private PlayerSortMode sortMode = PlayerSortMode.LabyrintDescending;
     [SerializeField] private bool seedTestPlayers = true;
     [SerializeField] private bool selectForBuff;
+    [SerializeField] private UnityEngine.UI.Button buffHistoryPrefab;
     private readonly Dictionary<string, Transform> containers = new Dictionary<string, Transform>();
     private readonly List<GameObject> rows = new List<GameObject>();
     private SQLitedatabase database;
@@ -79,6 +80,12 @@ public class CategoryManager : MonoBehaviour
                 var button = row.transform.Find("Player Header").GetComponent<UnityEngine.UI.Button>();
                 button.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
                 button.onClick.AddListener(() => BuffSharing.Choose(database, player.PlayerID));
+                var history = Instantiate(buffHistoryPrefab, row.transform, false);
+                history.onClick.AddListener(() => BuffSharing.Choose(database, player.PlayerID));
+                string weeks = BuffSharing.FormatWeekCount(player, SQLitedatabase.CurrentWeek);
+                history.GetComponentInChildren<TMPro.TMP_Text>(true).text = player.LastBuffWeek == 0
+                    ? "Last received buffs: N/A"
+                    : $"Last received buffs: {weeks} weeks ago";
             }
             row.transform.SetAsLastSibling();
             row.SetActive(true);

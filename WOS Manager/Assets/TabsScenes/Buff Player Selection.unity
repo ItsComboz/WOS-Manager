@@ -853,6 +853,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1b11bbbe945616449e84806647ab265, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuButtons
+  transferPopupPrefab: {fileID: 0}
+  resetMembersPopupPrefab: {fileID: 0}
 --- !u!114 &286646396
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1933,8 +1935,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -114.4}
-  m_SizeDelta: {x: 750, y: 1100}
+  m_AnchoredPosition: {x: 0, y: -56.650024}
+  m_SizeDelta: {x: 750, y: 1200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &743462813
 MonoBehaviour:
@@ -2052,6 +2054,7 @@ MonoBehaviour:
   sortMode: 0
   seedTestPlayers: 1
   selectForBuff: 1
+  buffHistoryPrefab: {fileID: 8487979977194273632, guid: 8775141bb89b44808a87aa1fd38854d9, type: 3}
 --- !u!1001 &823083499
 PrefabInstance:
   m_ObjectHideFlags: 0

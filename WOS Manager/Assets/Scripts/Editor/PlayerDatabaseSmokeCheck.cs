@@ -46,13 +46,18 @@ public static class PlayerDatabaseSmokeCheck
                     });
                 Check(db.Count == 150, "150 entries");
                 Check(SQLitedatabase.ValidatePlayerID("001234567") == "001234567", "Nine-digit IDs preserve leading zeroes");
-                foreach (string invalid in new[] { "", "12345678", "1234567890", "12345678x", "１２３４５６７８９", " 123456789" })
+                foreach (string invalid in new[] { null, "", "12345678x", "１２３４５６７８９", " 123456789" })
                     ExpectFailure<ArgumentException>(() => SQLitedatabase.ValidatePlayerID(invalid));
                 var invalidID = db.GetPlayer("000000000");
                 invalidID.PlayerID = "ABC123";
                 ExpectFailure<ArgumentException>(() => db.AddPlayer(invalidID));
                 ExpectFailure<SQLite.SQLiteException>(() => db.Connection.Execute("UPDATE Players SET PlayerID = ? WHERE PlayerID = ?", "-12", "000000000"));
-                ExpectFailure<SQLite.SQLiteException>(() => db.Connection.Execute("UPDATE Players SET PlayerID = ? WHERE PlayerID = ?", "12345678", "000000000"));
+                var variableID = db.GetPlayer("000000000");
+                variableID.PlayerID = "7";
+                db.AddPlayer(variableID);
+                variableID.PlayerID = "001234567890123456789012345";
+                Check(db.UpdatePlayer("7", variableID), "Edit short ID to long numeric text");
+                Check(db.RemovePlayer(variableID.PlayerID), "Long ID preserves leading zeroes");
                 db.ExportToFile(exportPath);
             }
             using (var db = new SQLitedatabase(name))
@@ -122,7 +127,7 @@ public static class PlayerDatabaseSmokeCheck
                 db.Connection.DeleteAll<PlayerEntry>();
                 db.SeedTestPlayersOnce();
                 Check(db.Count == 15, "Fifteen demo players");
-                foreach (var demo in db.GetAllPlayers()) Check(SQLitedatabase.IsValidPlayerID(demo.PlayerID), "Demo IDs have exactly nine digits");
+                foreach (var demo in db.GetAllPlayers()) Check(SQLitedatabase.IsValidPlayerID(demo.PlayerID), "Demo IDs are numeric");
                 for (int rank = 1; rank <= 5; rank++)
                     Check(db.Connection.ExecuteScalar<int>("SELECT COUNT(*) FROM Players WHERE AllianceRank = ?", "R" + rank) == 3, "Three demo players per rank");
                 db.RemoveTestPlayers();
@@ -141,12 +146,12 @@ public static class PlayerDatabaseSmokeCheck
             using (var migrated = new SQLitedatabase(name))
             {
                 Check(migrated.GetPlayer("9876543210") != null, "V4 identity preserved during upgrade");
-                ExpectFailure<ArgumentException>(() => migrated.UpdatePlayer("9876543210", migrated.GetPlayer("9876543210")));
+                Check(migrated.UpdatePlayer("9876543210", migrated.GetPlayer("9876543210")), "Ten-digit IDs remain editable");
                 var corrected = migrated.GetPlayer("9876543210");
                 corrected.PlayerID = "987654321";
                 Check(migrated.UpdatePlayer("9876543210", corrected), "Legacy ID can be explicitly corrected to a nine-digit ID");
             }
-            Debug.Log("Player database smoke check passed (150 players, CRUD, nine-digit IDs, historical V1 backups, merge, duplicate add/edit, transaction rollback and identity-preserving migration).");
+            Debug.Log("Player database smoke check passed (150 players, CRUD, variable-length IDs, historical V1 backups, merge, duplicate add/edit, transaction rollback and identity-preserving migration).");
         }
         finally
         {

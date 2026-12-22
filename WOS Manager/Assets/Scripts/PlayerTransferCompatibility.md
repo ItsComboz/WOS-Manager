@@ -4,7 +4,7 @@ This document is a maintenance requirement for humans and AI agents, not merely 
 
 ## Stable portable format
 
-Backups are UTF-8 JSON text with a `.txt` extension, `format: "wos-manager-players"`, `version: 1`, and a `players` array. The wire version is independent of SQLite's `PRAGMA user_version` (currently 6). Never export SQLite files as the portable backup format.
+Backups are UTF-8 JSON text with a `.txt` extension, `format: "wos-manager-players"`, `version: 1`, and a `players` array. The wire version is independent of SQLite's `PRAGMA user_version` (currently 7). Never export SQLite files as the portable backup format.
 
 Version 1 has these **case-sensitive string fields**, even for numbers:
 
@@ -18,7 +18,7 @@ Version 1 has these **case-sensitive string fields**, even for numbers:
 | `labyrint` | Nonnegative 32-bit decimal text; original empty progress maps to 0 | `0` |
 | `lastBuffWeek` | Continuous local Monday week number, week 1 starts 0001-01-01. Zero means unknown. Pending slots stay local. | `0` |
 
-IDs are not numbers internally. `001234567` is not `1234567`. Do not trim/pad/truncate/reassign IDs or match by name. Current Add/Edit operations require exactly nine ASCII digits. Historical imports and database migrations deliberately preserve older identities (including the ten-digit IDs previous releases generated). A user editing one of these rows must explicitly supply the correct nine-digit game ID. Previously randomized identities cannot be reconstructed automatically.
+IDs are not numbers internally. `001234567` is not `1234567`. Do not trim/pad/truncate/reassign IDs or match by name. Current Add/Edit operations require one or more ASCII digits. Historical imports and database migrations deliberately preserve older identities (including the ten-digit IDs previous releases generated). Previously randomized identities cannot be reconstructed automatically.
 
 Unknown additive fields are ignored. They are **not preserved on re-export by this release**; do not use an older app as a lossless editor for future-only fields. Unknown incompatible format versions fail clearly before modifying the database. A future release must retain every older reader and add a new version-specific adapter when required; do not merely change the version check to accept everything.
 
@@ -59,5 +59,5 @@ Unity Editor uses desktop Open/Save dialogs for functional testing; this does no
 - Cancel export and cancel the native picker: verify no player changes.
 - Import new + existing IDs: verify additions, complete incoming overwrite, and retention of local-only IDs. Import twice: verify no duplicates.
 - Try invalid JSON, duplicate IDs, numeric (not string) IDs, oversized files, cloud-provider errors, and unknown versions: verify no partial database changes.
-- Check nine-digit IDs with leading zeroes, 8/10 digits, letters, duplicate Add, and Edit changing to an existing ID. Duplicate Add/Edit must not overwrite data.
+- Check short and long IDs with leading zeroes, empty IDs, letters, duplicate Add, and Edit changing to an existing ID. Duplicate Add/Edit must not overwrite data.
 - Test rotation/notches, Android Back, repeated taps, low storage, and a release IL2CPP/minified build on device.

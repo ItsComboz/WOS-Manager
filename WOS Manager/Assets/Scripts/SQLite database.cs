@@ -34,7 +34,7 @@ public enum PlayerImportMode
 public sealed class SQLitedatabase : IDisposable
 {
     public const string DefaultDatabaseName = "wos-manager.db3";
-    private const int SchemaVersion = 6;
+    private const int SchemaVersion = 7;
     private bool disposed;
 
     public string DatabasePath { get; }
@@ -78,17 +78,17 @@ public sealed class SQLitedatabase : IDisposable
                     Connection.Execute("DROP TABLE Players_legacy");
                 }
                 Connection.CreateTable<PlayerEntry>();
-                if (version < 5)
+                if (version < 7)
                 {
                     // COMPATIBILITY CONTRACT: identity is immutable during upgrades. Never regenerate,
                     // truncate or pad existing IDs. Historical exports must merge on their exact IDs.
                     Connection.Execute("CREATE TABLE IF NOT EXISTS LegacyPlayerIDs (PlayerID TEXT PRIMARY KEY NOT NULL)");
-                    Connection.Execute("INSERT OR IGNORE INTO LegacyPlayerIDs SELECT PlayerID FROM Players WHERE length(PlayerID) != 9 OR PlayerID GLOB '*[^0-9]*'");
+                    Connection.Execute("INSERT OR IGNORE INTO LegacyPlayerIDs SELECT PlayerID FROM Players WHERE PlayerID GLOB '*[^0-9]*'");
                     Connection.Execute("DROP TRIGGER IF EXISTS Players_NumericID_Insert");
                     Connection.Execute("DROP TRIGGER IF EXISTS Players_NumericID_Update");
-                    const string invalidID = "NEW.PlayerID IS NULL OR NEW.PlayerID = '' OR ((length(NEW.PlayerID) != 9 OR NEW.PlayerID GLOB '*[^0-9]*') AND NOT EXISTS (SELECT 1 FROM LegacyPlayerIDs WHERE PlayerID = NEW.PlayerID))";
-                    Connection.Execute("CREATE TRIGGER Players_NumericID_Insert BEFORE INSERT ON Players WHEN " + invalidID + " BEGIN SELECT RAISE(ABORT, 'Player ID must be exactly 9 digits'); END");
-                    Connection.Execute("CREATE TRIGGER Players_NumericID_Update BEFORE UPDATE OF PlayerID ON Players WHEN " + invalidID + " BEGIN SELECT RAISE(ABORT, 'Player ID must be exactly 9 digits'); END");
+                    const string invalidID = "NEW.PlayerID IS NULL OR NEW.PlayerID = '' OR ((NEW.PlayerID GLOB '*[^0-9]*') AND NOT EXISTS (SELECT 1 FROM LegacyPlayerIDs WHERE PlayerID = NEW.PlayerID))";
+                    Connection.Execute("CREATE TRIGGER Players_NumericID_Insert BEFORE INSERT ON Players WHEN " + invalidID + " BEGIN SELECT RAISE(ABORT, 'Player ID must contain digits only'); END");
+                    Connection.Execute("CREATE TRIGGER Players_NumericID_Update BEFORE UPDATE OF PlayerID ON Players WHEN " + invalidID + " BEGIN SELECT RAISE(ABORT, 'Player ID must contain digits only'); END");
                 }
                 if (version < 6)
                 {
@@ -96,8 +96,8 @@ public sealed class SQLitedatabase : IDisposable
                     Connection.Execute("UPDATE Players SET LastBuffWeek = ? - 1 - abs(random() % 52) WHERE LastBuffWeek IS NULL OR LastBuffWeek = 0", CurrentWeek);
                     Connection.Execute("CREATE TABLE BuffSlots (Slot INTEGER PRIMARY KEY, Week INTEGER NOT NULL, PlayerID TEXT)");
                     Connection.Execute("CREATE TRIGGER BuffPlayerEdited AFTER UPDATE OF PlayerID ON Players BEGIN UPDATE BuffSlots SET PlayerID = NEW.PlayerID WHERE PlayerID = OLD.PlayerID; END");
-                    Connection.Execute("PRAGMA user_version = 6");
                 }
+                if (version < SchemaVersion) Connection.Execute("PRAGMA user_version = 7");
                 FinishPastWeeks(CurrentWeek);
             });
         }
@@ -195,6 +195,22 @@ public sealed class SQLitedatabase : IDisposable
         });
     }
 
+    public void ResetMembers()
+    {
+        EnsureOpen();
+        Connection.RunInTransaction(() =>
+        {
+            Connection.Execute("DELETE FROM BuffSlots");
+            Connection.DeleteAll<PlayerEntry>();
+            Connection.Execute("DELETE FROM LegacyPlayerIDs");
+            Connection.Execute("CREATE TABLE IF NOT EXISTS PlayerDemoSeed (PlayerID TEXT PRIMARY KEY NOT NULL)");
+            Connection.Execute("DELETE FROM PlayerDemoSeed");
+            // An empty ID can never match a player. Keep the one-time seed marker
+            // even when Reset is used before the first visit to Manage Members.
+            Connection.Execute("INSERT INTO PlayerDemoSeed (PlayerID) VALUES ('')");
+        });
+    }
+
     public List<PlayerEntry> GetAllPlayers()
     {
         EnsureOpen();
@@ -279,7 +295,7 @@ public sealed class SQLitedatabase : IDisposable
             foreach (PlayerEntry player in players)
             {
                 // Legacy-only exception: preserve IDs from historical files, never silently remap them.
-                // AddPlayer and UpdatePlayer still require exactly nine ASCII digits.
+                // AddPlayer and UpdatePlayer still require one or more ASCII digits.
                 if (!IsValidPlayerID(player.PlayerID))
                     Connection.Execute("INSERT OR IGNORE INTO LegacyPlayerIDs (PlayerID) VALUES (?)", player.PlayerID);
                 Connection.InsertOrReplace(player);
@@ -346,7 +362,7 @@ public sealed class SQLitedatabase : IDisposable
     }
     public static bool IsValidPlayerID(string value)
     {
-        if (value == null || value.Length != 9) return false;
+        if (string.IsNullOrEmpty(value)) return false;
         foreach (char character in value)
             if (character < '0' || character > '9') return false;
         return true;
@@ -355,7 +371,7 @@ public sealed class SQLitedatabase : IDisposable
     public static string ValidatePlayerID(string value)
     {
         if (!IsValidPlayerID(value))
-            throw new ArgumentException("Player ID must contain exactly 9 digits (0-9).");
+            throw new ArgumentException("Player ID must contain one or more digits (0-9).");
         return value;
     }
 

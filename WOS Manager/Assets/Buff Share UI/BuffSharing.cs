@@ -69,6 +69,9 @@ public sealed class BuffSharing : MonoBehaviour
         remove.interactable = ids.Count > 1;
     }
 
+    public static string FormatWeekCount(PlayerEntry player, int currentWeek) =>
+        player.LastBuffWeek == 0 ? "N/A" : Math.Max(0, currentWeek - player.LastBuffWeek - 1).ToString();
+
     private void AddRow(int index, PlayerEntry player)
     {
         var row = Instantiate(player == null ? emptyPrefab : selectedPrefab, transform, false);
@@ -82,8 +85,7 @@ public sealed class BuffSharing : MonoBehaviour
             nameLabel.richText = false;
             nameLabel.text = player.PlayerName;
             row.transform.Find("LabNum").GetComponent<TMP_Text>().text = player.Labyrint.ToString();
-            row.transform.Find("Week count").GetComponent<TMP_Text>().text = player.LastBuffWeek == 0
-                ? "N/A" : Math.Max(0, week - player.LastBuffWeek - 1).ToString();
+            row.transform.Find("Week count").GetComponent<TMP_Text>().text = FormatWeekCount(player, week);
             button = row.transform.Find("Swap Player").GetComponent<Button>();
         }
         button.onClick.AddListener(() =>

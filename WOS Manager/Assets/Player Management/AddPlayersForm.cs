@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -27,8 +27,7 @@ public sealed class AddPlayersForm : MonoBehaviour
         playerIDField.contentType = TMP_InputField.ContentType.Custom;
         playerIDField.characterValidation = TMP_InputField.CharacterValidation.None;
         playerIDField.keyboardType = TouchScreenKeyboardType.NumberPad;
-        // Do not truncate overlong pasted/legacy IDs into a different player's identity.
-        // Validate exact length on Save and show an explicit error instead.
+        // Accept any number of digits without truncating pasted IDs.
         playerIDField.characterLimit = 0;
         playerIDField.onValidateInput = (text, index, character) =>
             character >= '0' && character <= '9' ? character : '\0';

@@ -28,7 +28,7 @@ void AddExample()
 - `AddPlayer(player)` rejects existing IDs rather than overwriting them.
 - `UpdatePlayer(originalID, editedPlayer)` edits all six fields, including ID. Returns false if the original player is missing. Changing to an existing ID is rejected.
 - `RemovePlayer(id)` returns whether a player was deleted.
-- Names and alliance ranks must be nonempty; their outer whitespace is trimmed. New/edited IDs require exactly nine ASCII digits and are never trimmed. Historical import/migration preserves IDs exactly, including leading zeroes. Power is a non-negative signed 64-bit integer. Labyrint is a non-negative 32-bit integer (default 0), stored with INTEGER affinity for numeric sorting. Furnace is an integer from 0 to 13: 0 displays N/A and 1–13 represent FC1–FC13. Ranks are text.
+- Names and alliance ranks must be nonempty; their outer whitespace is trimmed. New/edited IDs require one or more ASCII digits and are never trimmed. Historical import/migration preserves IDs exactly, including leading zeroes. Power is a non-negative signed 64-bit integer. Labyrint is a non-negative 32-bit integer (default 0), stored with INTEGER affinity for numeric sorting. Furnace is an integer from 0 to 13: 0 displays N/A and 1–13 represent FC1–FC13. Ranks are text.
 - Catch `ArgumentException`, `SQLite.SQLiteException`, `FormatException` and file I/O exceptions in UI handlers and present an appropriate message.
 
 ## Text transfer
@@ -66,9 +66,9 @@ Furnace dropdown labels FC1–FC13 save as integers 1–13. N/A saves as 0 and d
 
 ## Player identity and exact-length validation
 
-New and edited IDs must contain exactly nine ASCII digits (0-9), with uniqueness enforced by the primary key. They remain strings to preserve leading zeroes. The form uses a numeric keyboard and rejects invalid length on Save without truncating overlong pasted or historical IDs. Duplicate Add or Edit-to-existing-ID displays a dismissible error popup and does not overwrite the database.
+New and edited IDs must contain one or more ASCII digits (0-9), with uniqueness enforced by the primary key. They remain strings to preserve leading zeroes. The form uses a numeric keyboard and rejects empty or nonnumeric IDs on Save without truncating overlong pasted or historical IDs. Duplicate Add or Edit-to-existing-ID displays a dismissible error popup and does not overwrite the database.
 
-Schema 5 preserves every existing ID and no longer performs the former schema-4 randomized-ID conversion. IDs already randomized by a previous version cannot automatically be reconstructed. Imports and migrations preserve historical IDs exactly, including older ten-digit IDs, using a legacy-ID allowlist for database-level validation. Correcting a historical ID during Edit is an explicit user action; the replacement must have nine digits.
+Schema 5 preserves every existing ID and no longer performs the former schema-4 randomized-ID conversion. IDs already randomized by a previous version cannot automatically be reconstructed. Imports and migrations preserve historical IDs exactly, including older ten-digit IDs, using a legacy-ID allowlist for database-level validation. Correcting a historical ID during Edit is an explicit user action; the replacement can have any positive number of digits.
 
 ## Main Menu Android transfer
 
