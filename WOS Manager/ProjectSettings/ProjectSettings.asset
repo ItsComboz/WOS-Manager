@@ -40,7 +40,7 @@ PlayerSettings:
     width: 1
     height: 1
   m_SplashScreenLogos: []
-  m_VirtualRealitySplashScreen: {fileID: 0}
+  m_VirtualRealitySplashScreen: {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
   defaultScreenWidth: 1080
   defaultScreenHeight: 1920
   defaultScreenWidthWeb: 960
@@ -305,7 +305,7 @@ PlayerSettings:
   - m_BuildTarget: 
     m_Icons:
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: 335703358fe26ed499b2c3d652c17dcf, type: 3}
+      m_Icon: {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
       m_Width: 128
       m_Height: 128
       m_Kind: 0
@@ -410,23 +410,29 @@ PlayerSettings:
   - m_BuildTarget: Android
     m_Icons:
     - m_Textures:
-      - {fileID: 2800000, guid: 335703358fe26ed499b2c3d652c17dcf, type: 3}
-      - {fileID: 2800000, guid: 335703358fe26ed499b2c3d652c17dcf, type: 3}
+      - {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
+      - {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
       m_Width: 432
       m_Height: 432
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
+      - {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
       m_Width: 324
       m_Height: 324
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
+      - {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
       m_Width: 216
       m_Height: 216
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
+      - {fileID: 2800000, guid: 68ed9cb58afe1b241b034de8052d9062, type: 3}
       m_Width: 162
       m_Height: 162
       m_Kind: 2
